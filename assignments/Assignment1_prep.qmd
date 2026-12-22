@@ -16,11 +16,11 @@ knitr::opts_chunk$set(echo = TRUE)
 
 2.  Listen to *only* timestap 26:27 to 31:22 (basically 5 minutes) of the following blog by Lisa Felman Barrett - a highly cited psychologist
 
-    -   [blog 26:27 to 31:22](https://youtu.be/NbdRIVCBqNI?t=1587)
+    - [blog 26:27 to 31:22](https://youtu.be/NbdRIVCBqNI?t=1587)
 
-    -   if you are interested you can learn [More about Lisa Felman Barrett](https://www.affective-science.org/lisa-feldman-barrett.shtml)
+    - if you are interested you can learn [More about Lisa Felman Barrett](https://www.affective-science.org/lisa-feldman-barrett.shtml)
 
-    -   Think about what an inverse inference problem might be in the context of the environment
+    - Think about what an inverse inference problem might be in the context of the environment
 
 3.  In this course, we will work a lot with writing and applying functions; You've all been exposed to writing functions in previous courses - but just to make sure that everyone remembers the basic syntax in R, complete the following:
 
