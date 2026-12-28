@@ -5,6 +5,7 @@
 # Quarto output directories
 /_site/
 /_site_libs/
+/_preview_all/
 /_site/           # (ok if duplicated; harmless)
 /.quarto/
 /.quarto-cache/

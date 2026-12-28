@@ -1,5 +1,5 @@
 ---
-title: "Lecture 10: More on Dynamic Models"
+title: "More on Dynamic Models"
 format: revealjs
 theme: solarized
 resources: ["img/"]

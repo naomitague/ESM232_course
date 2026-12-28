@@ -1,5 +1,5 @@
 ---
-title: "Lecture17 Optimization"
+title: "Optimization"
 format: revealjs
 execute: 
   echo: TRUE
@@ -9,13 +9,27 @@ css: ["slides.css"]
 editor: visual
 ---
 
+```{=html}
+<!--
+Merged (Dec 2026): lecture20_optimize.qmd + the Sobol-with-optimization exercise from
+lecture20C_optimizewithsobol.qmd (original in archive/). The calibration/GLUE recap that opened
+this lecture moved to Lecture 18; the AI discussion slides from 20C moved to Lecture 10.
+Kept the opening 'compare class results' plot (Assignment 8 picks).
+The Sobol exercise is an unfinished outline for live coding with an AI assistant.
+-->
+```
+
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
 library(here)
+library(sensitivity)
 ```
 
-# Compare Class results
+# Compare class results (Assignment 8 picks)
+
+Update `answers` from the shared spreadsheet of parameter sets students picked
 
 ```{r}
 answers = c(15,
@@ -61,42 +75,15 @@ ggplot(answers_df, aes(x = answercat, fill = answercat)) +
   theme(legend.position = "none")
 ```
 
-## Calibration - an alternative {.scrollable}
+## From calibration to optimization {.scrollable}
 
--   Generate parameter sets
+Last class: calibration - choosing parameters that make the model perform best
 
--   Run model and compute metrics for each set
+-   that is already a kind of optimization: *maximize performance by changing parameters*
 
--   Keep all acceptable parameter sets (or sample across them)
+Today: the parameter is a **decision** we control (irrigation, harvest rate, sea wall height)
 
--   Show uncertainty in estimates due to variation across acceptable parameter sets
-
--   If you need a single estimate
-
-    -   average estimates from all acceptable parameters
-    -   weight estimate from each parameter by performance
-
-## Including Uncertainty in a Single Estimate {.scrollable}
-
-What if we wanted to keep all of the 'good' parameters but still have single estimate
-
--   we could just keep them all as equally likely and average across them (**mean estimate**)
--   we could weight them by performance (**mean weighted estimate**)
-
-Mean weighted estimate (MWE)
-
--   Weighted average of outputs by performance (0 for unacceptable)
--   Produces MWE (Mean Weighted Estimate)
-
-## Figure {.scrollable}
-
-![Equifinality](img/weights.png)
-
-# Glue - generalized uncertainty analysis {.scrollable}
-
-Either way we can graph and come up with 'best' prediction accounting for uncertainty
-
-Want to know more? (R code to do this) (see Lecture16B_Calibration2.qmd)
+-   what value gives the best outcome?
 
 ## Optimization
 
@@ -414,5 +401,39 @@ water_price <- seq(from = 1, to = 50, by = 0.5)
 # how could you do this for a range of prices for crops
 # bring in Sobol?
 ```
+
+## Sobol AND optimization, with help from an AI assistant {.scrollable}
+
+Helps to do it in steps
+
+-   model code
+-   wrapper function
+-   parameter samplinng using sobol
+-   run wrapper function
+-   send results back to sobol object \* analyze sensitvity
+
+```{r, testing}
+# reset to a single water price (the chunk above used a sequence)
+water_price <- 25
+
+# write a function that takes as input all the parameters for compute_profit, runs the optimization and returns the optimal irrigation and profit 
+
+# test the above function with the same parameters as before use R code
+
+# now use sobol to see how optimal irrigation changes with different parameters, assume a 10% variation in all parameters
+# first create X1 by assuming all parameters are normally distributed with a mean of the value we used before and a standard deviation of 10% of that value
+
+# Repeat for X2
+
+# create sobol object using SobolSalt method, with 200 bootstrap samples, using X1 and X2 - I'll add in model later
+
+# add column names to X from sobol_obj 
+
+# now run optimize profit model for all X use a purrr command to do it 
+
+# extract optimal irrigation from results  using a purr command
+
+```
+
 
 # Final Assignment

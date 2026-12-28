@@ -1,5 +1,5 @@
 ---
-title: "Getting started with models"
+title: "Types of Models and Choosing a Model"
 format:
   revealjs:
     theme: solarized
@@ -7,11 +7,23 @@ format:
 editor: visual
 ---
 
-# Conceptual Model Brainstorming
+```{=html}
+<!--
+Merged (Dec 2026) from lecture3_typesofmodels.qmd and lecture4_buildingmodels.qmd
+(original kept in archive/). Part 1: types of models. Part 2: choosing or building
+a model, ending with the solar PV function used in the next lecture.
+This is long for one class. If you need to trim, try: the reservoir "related types"
+slide, "Model Selection: Representation" (xylem example), or move
+"Steps: Design and Implement" into the next lecture's review.
+-->
+```
 
-- Some Results
 
-## How to start - what is my model {.scrollable}
+# Getting Started With Models
+
+# Share Conceptual Model from Assignment 2
+
+# How to start - what is my model
 
 - Clearly define your goal
 
@@ -26,6 +38,82 @@ editor: visual
 - What’s in the box (the model itself) that gives you a relationship between outputs and inputs, type of model: [Transfer function]{style="color: blue;"}
 
 - [Parameters]{style="color: lightblue;"} Values that influences how the model relationships work
+
+# Types of Model
+
+There are many different ways to classify models
+
+A *useful* classification looks at how models deal with space, time, and process
+
+Useful because the *type* of model will have implications for how you *build* and *use/run* the model
+
+## Stochastic - Deterministic
+
+**Stochastic**: Model output is the probability of flood events of a magnitude greater than 500 m3/sec given rainfall probability distribution (artificial or generated from data) for a 100km2 watershed
+
+**Deterministic**: Model output is the depth of flood given a rainfall event of 10cm over a 100km2 watershed
+
+## Stochastic - Deterministic
+
+![stochastic-deterministic](img/cm_hydro.gif)
+
+# Lumped …Spatially distributed
+
+**Lumped** - single point in space, or space doesn’t matter
+
+**Spatially distributed** - model is applied to different “patches” in space
+
+- spatial units are independent
+- spatial units interact with each other
+
+![](img/spatial.001.png)
+
+# Climate models are good examples of spatially distributed models
+
+[source](http://eo.ucar.edu/staff/rrussell/climate/modeling/climate_model_resolution.html)
+
+![](img/gcm_spatial.jpeg)
+
+Resolution matters for spatial models - What was your model?
+
+# Static- Dynamic Time Varying
+
+Static - Processes or Variables modeled do not evolve with time
+
+Dynamic - model elements evolve through time - variables/results at one time step typically depends on previous time step
+
+![](img/temporal.001.png)
+
+# Example of a time varying (dynamic) model
+
+Modeling disease through time
+
+[source](http://www.econometricsbysimulation.com/2013/05/sir-model-flue-season-dynamic.html)
+
+![](img/disease_time.png)
+
+Was your model time-varying, **dynamic** (time-dependency) - or just repeated through time
+
+# Abstract - Physically/Process based
+
+**Abstract** - relationship between inputs and output depends on parameters that don’t necessarily have a physical meaning - **machine learning models** are good examples
+
+**Physically based** - parameters do have a physical meaning (could be measured) - relationships derived from first principles (theory) of how things work
+
+# Physically based can be "approximate"
+
+Think...simple bucket model
+
+![](img/bucket.jpeg)
+
+# Why the type of models matters
+
+- assumptions
+- implementation
+- output
+  - format
+  - analysis
+  - visualization
 
 # Types of Models (what kind do you need?)
 
@@ -93,11 +181,24 @@ If we expand to model power production from all the reservoirs in California, ac
 
 If we modified the model to estimate the probability distribution of power production, given a probability distribution of reservoir levels - *Stochastic Model*
 
+# With your group discuss
+
+- what type of model yours is
+
+- how you might adapt to change the "type" of model - and why you might do that
+
+- ➡️ **Canvas Quiz**\
+  [Inverse Inference Quiz](https://ucsb.instructure.com/courses/30595/assignments/420117?display=full_width_with_nav)
+
+# Choosing a model
+
+You know what *type* of model you need - now do you find one or build one?
+
 ## STEPS: Modeling for Problem Solving in ES {.scrollable}
 
 Clearly define your goal (a question you want to answer, hypothesis you want to test, prediction you want to make) - as precisely as possible
 
-- Sketch conceptual model
+- Brainstrom, sketch and describe conceptual model
 
 - **Design or Select your model**
 
@@ -182,7 +283,8 @@ The other 1/2 of model selection is.....
 
 Will it estimate the outputs accurately enough?
 
-**Quiz**
+- ➡️ **Canvas Quiz**\
+  Model Performance
 
 Add an example of how you might evaluate a model to decide if the performance is good enough
 
@@ -205,11 +307,6 @@ Pick an example
 
   - Literature/state of the art
 
-## Model Selection
-
-- is model structure appropriate (fits your conceptual model)
-- is performance good enough to answer your question
-
 ## Building your own model
 
 Why?
@@ -226,7 +323,7 @@ Why?
 
 ## Steps: Design and Implement your model {.scrollable}
 
-- Conceptual Diagram your model
+- Decide on and describe Conceptual model
 
 - **Design** or Select your model
 
@@ -350,110 +447,37 @@ Models can also have formating options
 - annual energy produced (kJ/yr or kWhr/year),
 - optional graphs of energy produced by year
 
-## Solar function example as code {.scrollable}
+# Code as a function
 
-Model Code
+Lets look at it
 
-You need *tidyverse*, *here* libraries to run.
+- notice stored in its own file
+- inputs clearly defined with documentation
+- default values included
+- ouptuts clearly defined
+- nothing else in the file for the function definition
 
-```{r solar, echo=FALSE}
-library(tidyverse)
-library(here)
+``` r
 
 source(here("R/solarpv.R"))
-solarpv
-
-# Read in some data
-# read in R formatted data
-load(here("Data/sierraczosolar.rda"))
-
 ```
 
-## Some Data {.scrollable}
+# For discussion section
 
-We will plot to check that the input data makes sense
+I will provide code chunks for you on a git site, I will regularly update this to give you practice pulling from a repo
 
-- look at data
-- plot radiation by month
+Github Rep
 
-```{r datacheck}
+ESM232_EDS230_Examples
 
+We will use these examples in class
 
+Before discussion -
 
-# already in the format required for the model
-head(sierraczosolar)
+- clone the repository,
 
-```
+- run **InformalSensitivity.qmd,**
 
-## Plot {.scrollable}
+- go through **InformalSensitivity.qmd** line by line and write down any questions you have
 
-```{r datacheck2, echo=TRUE}
-# plot
-# lets make months names rather than labels
-
-sierraczosolar$month <- factor(sierraczosolar$month, levels = 1:12, labels = month.abb)
-
-# now plot
-ggplot(sierraczosolar, aes(x = month, y = (Kdown_direct+Kdown_diffuse), fill=month)) +
-  geom_boxplot() +
-  labs(x = "Month", y = "Solar Radiation (W/m2)") +
-  theme_bw()
-```
-
-## Run the model with this data {.scrollable}
-
-```{r, eval=TRUE, echo=TRUE}
-# run the model
-solarpv(area = 0.1, solar = sierraczosolar, 
-        clr = "green", eunit = "kWhr", g=FALSE)
-
-# run and save results - but don't plot
-site1 <- solarpv(area = 0.1, solar = sierraczosolar, 
-            clr = "green", eunit = "kWhr", g = FALSE)
-site1$mean
-site1$annual
-```
-
-# On your own
-
-- read through function code
-- run the model with the data
-- change parameters and re-run
-- turn graphing on
-
-# Visual Checking
-
-- what issue jumps out - what might be the cause?
-- how would you fix this?
-
-Explore for next class
-
-## What we are learning so far {.scrollable}
-
-How to find the "right" tool for the job
-
-- The importance of establishing a goal and a conceptual model - because all models are simplifications of reality
-
-- Identify model types - helps you to find the "right" tool for your question (we will expand on this)
-
-- Two parts - does it answer your question (conceptual model fit) and does it perform well enough
-
-- Basics of building your own model - modular, functions, inputs/outputs/parameters
-
-  - some parameters impact model transfer function, other I/O formatting
-
-# Answer to visual check {.scrollable}
-
-```{r}
-# remove the first year from the dataset
-sierraczosolar <- sierraczosolar %>%
-  filter(year > 1944 & year < 1954)
-
-# now run the model again
-site1 <- solarpv(area = 0.1, 
-          solar = sierraczosolar, clr = "green", eunit = "kW", g = TRUE)
-
-# keep cleaned up data set for future use
-save(sierraczosolar, file=here("Data/sierraczosolar_clean.rda"))
-
-```
+- notice any potential data issues - and suggest corrections

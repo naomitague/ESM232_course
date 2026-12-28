@@ -36,9 +36,9 @@ Generate Summary Statistics and graph
 
 Nice papers on sensitivity analysis for environmental modeling
 
--   Saltelli, Andrea, and Paola Annoni. "How to avoid a perfunctory sensitivity analysis." Environmental Modelling & Software 25, no. 12 (2010): 1508-1517
+- Saltelli, Andrea, and Paola Annoni. "How to avoid a perfunctory sensitivity analysis." Environmental Modelling & Software 25, no. 12 (2010): 1508-1517
 
--   Tarantola, Stefano, Federico Ferretti, Samuele Lo Piano, Mariia Kozlova, Alessio Lachi, Rossana Rosati, Arnald Puy et al. "An annotated timeline of sensitivity analysis." Environmental Modelling & Software 174 (2024): 105977.
+- Tarantola, Stefano, Federico Ferretti, Samuele Lo Piano, Mariia Kozlova, Alessio Lachi, Rossana Rosati, Arnald Puy et al. "An annotated timeline of sensitivity analysis." Environmental Modelling & Software 174 (2024): 105977.
 
 ------------------------------------------------------------------------
 
@@ -76,42 +76,42 @@ Several Indices
 
 [First order sensitivity or Main Effect]{style="color: green;"}
 
--   variance associated directly with parameter alone
--   fraction associated with each parameter, sum to 1 (although because it is estimated can be slightly more or less)
+- variance associated directly with parameter alone
+- fraction associated with each parameter, sum to 1 (although because it is estimated can be slightly more or less)
 
 [Total Effect]{style="color: green;"}
 
--   variance associated with parameter and interaction with other parameters
--   sum can be more than 1 if parameters interact
+- variance associated with parameter and interaction with other parameters
+- sum can be more than 1 if parameters interact
 
 [Second Order Indices]{style="color: green;"}
 
--   less used but quantify how parameter pair-wise parameter interactions contribute to output variation
+- less used but quantify how parameter pair-wise parameter interactions contribute to output variation
 
 ## Sobol in R {.scrollable}
 
--   *Sensitivity* package
+- *Sensitivity* package
 
--   Sobol Indices require estimation - and there are different methods to do that
+- Sobol Indices require estimation - and there are different methods to do that
 
--   The *Sensitivity* package has several of those
+- The *Sensitivity* package has several of those
 
--   today we will use *sobolSalt* - which uses a method by Saltelli (who has written extensively on Sensitivity analysis)
+- today we will use *sobolSalt* - which uses a method by Saltelli (who has written extensively on Sensitivity analysis)
 
--   R help pages for *Sensitivity* provide many good references
+- R help pages for *Sensitivity* provide many good references
 
 ## Sobol - how to {.scrollable}
 
--   run Sobol to get parameter sets in a sensitivity analysis object
--   run model with those parameter sets
--   *tell* the senstivity object about results associated with each parameter set
--   look at sensitivity analysis indices from Sobol
+- run Sobol to get parameter sets in a sensitivity analysis object
+- run model with those parameter sets
+- *tell* the senstivity object about results associated with each parameter set
+- look at sensitivity analysis indices from Sobol
 
 Generation of parameter sets slightly different
 
--   generate **two** samples of parameter sets by sampling from a-priori (expected) distributions
--   these would be the "hypothetical" distributions based on assumptions about the data
--   ideally these would be distributions that you actually sampled
+- generate **two** samples of parameter sets by sampling from a-priori (expected) distributions
+- these would be the "hypothetical" distributions based on assumptions about the data
+- ideally these would be distributions that you actually sampled
 
 ## Example Atmospheric Conductance {.scrollable}
 
@@ -145,13 +145,13 @@ Typical values if $k_d$ and $k_o$ are 0.7 and 0.1 respectively (so use those as 
 
 For a given forest, perform a sensitivity analysis of model predictions of conductance. Consider the sensitivity to uncertainty in the following parameters and inputs
 
--   $height$
+- $height$
 
--   $k_d$
+- $k_d$
 
--   $k_0$
+- $k_0$
 
--   $v$
+- $v$
 
 Windspeeds $v$ are normally distributed with a mean of 250 cm/s with a standard deviation of 30 cm/s
 
@@ -172,16 +172,16 @@ z_d = k_d h,\;
 z_0 = k_0 h
 $$
 
--   $k_0, k_d$: Normal, SD = 10% of mean\
--   $v$: Normal ($\mu=250$, $\sigma=30$)\
--   $h$: Uniform (9.5–10.5)
+- $k_0, k_d$: Normal, SD = 10% of mean\
+- $v$: Normal ($\mu=250$, $\sigma=30$)\
+- $h$: Uniform (9.5–10.5)
 
 ## Steps: Generate Parameters {.scrollable}
 
 First we need to generate parameter sets for the Sobol analysis
 
--   2 sets of samples of all of the parameters, we will make these up by sampling from expected distributions
--   use *sobolSalt* to generate the parameter sets
+- 2 sets of samples of all of the parameters, we will make these up by sampling from expected distributions
+- use *sobolSalt* to generate the parameter sets
 
 ```{r sobolpar}
 source(here("R/Catm.R"))
@@ -246,17 +246,17 @@ print(sens_Catm_Sobol)
 
 ## Steps: Interpreting Sobol Indices {.scrollable}
 
--   pay attention to values of the indices and confidence intervals
-    -   if 0 is within the confidence interval, parameter uncertainty is not influencing output
--   substantial differences between total effect and first order indices suggest parameter interactions
+- pay attention to values of the indices and confidence intervals
+  - if 0 is within the confidence interval, parameter uncertainty is not influencing output
+- substantial differences between total effect and first order indices suggest parameter interactions
 
 TIP: a useful plotting strategy is to plot model output against parameter with the highest total effect and then use the parameter with second highest total effect for color
 
 ## Steps: Plotting {.scrollable}
 
--   uncertainty in the output
+- uncertainty in the output
 
--   parameter-output variation for the most sensitive parameters
+- parameter-output variation for the most sensitive parameters
 
 ```{r sobolplot}
 # graph two most sensitive parameters
@@ -317,3 +317,5 @@ sens_Catm_Sobol2$S2
 # Assignment 5
 
 Sobol Sensitivity Analysis ["../assignments/Assignment5_sobol.qmd"](../assignments/Assignment5_sobol.qmd)
+
+Add a lecture on sobol with AI

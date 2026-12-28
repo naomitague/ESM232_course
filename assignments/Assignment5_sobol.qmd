@@ -86,7 +86,7 @@ Comment on what this tells you about how atmospheric conductance and its sensiti
 * Was your prediction correct? If not, what did you miss?
 
 Submit a pdf or html document with your code, graphs, and answers to the questions on Canvas
-Due 
+Due February 10, 8am
 
 *Grading Rubric*. Total points 80. (normalized to 10 for Canvas)
 

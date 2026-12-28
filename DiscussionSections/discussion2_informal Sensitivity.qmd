@@ -19,15 +19,15 @@ library(here)
 
 There is a threshold radiation below which efficiency declines
 
--   In class we used *eff*
+- In class we used *eff*
 
--   Assume +-15% uncertainty in *ethresh* parameter (uniform distribution)
+- Assume +-15% uncertainty in *ethresh* parameter (uniform distribution)
 
--   Default value (from the function) is 10,000
+- Default value (from the function) is 10,000
 
--   Code so that its easy to change the uncertainty
+- Code so that its easy to change the uncertainty
 
--   Think about a data structure to allow us to see how uncertainty impacts annual power estimation for each year, or mean annual power generation
+- Think about a data structure to allow us to see how uncertainty impacts annual power estimation for each year, or mean annual power generation
 
 ## First try on your own - then I'll go through the results
 
@@ -55,7 +55,7 @@ ethresh <- runif(
 site2 <- ethresh %>% map(~ solarpv(
   area = 0.1,
   solar = sierraczosolar, clr = "green",
-  eunit = "W", g = FALSE, etype = "direct", eff = 0.8, PR = 0.75,
+  eunits = "kWhr", g = FALSE, etype = "direct", eff = 0.8, PR = 0.75,
   ethresh = .x
 ))
 
@@ -73,7 +73,7 @@ ggplot(
   aes(as.factor(year), elect, group = year)
 ) +
   geom_boxplot() +
-  labs(y = "Electricity generated in W", x = "Year")
+  labs(y = "Electricity generated (kWh/yr)", x = "Year")
 
 # we also might want to see mean electricity generation across parameter uncertainty
 mean_elect <- map_df(site2, `[`, c("mean"))
@@ -84,23 +84,89 @@ mean_elect$ethresh <- ethresh
 
 p1 <- ggplot(mean_elect, aes(y=mean)) +
   geom_boxplot() +
-  labs(x = "Mean Annual Electricity W")
+  labs(y = "Mean Annual Electricity (kWh/yr)")
 p1
 
 # or we might want to see how electricity varies with parameter value
 p2 <- ggplot(mean_elect, aes(ethresh, mean)) +
   geom_point(cex = 2, col = "orange") +
-  labs(y = "Mean Annual Electricity W", x = "Threshold Radiation (kJ/m2)  \nabove which energy production is more efficient")
+  labs(y = "Mean Annual Electricity (kWh/yr)", x = "Threshold Radiation (kJ/m2)  \nabove which energy production is more efficient")
 p2
 ```
 
-## Sensitivity to Energy Threshold is not linear
+## Is sensitivity to *ethresh* linear? {.nostretch}
 
-Sensitivity to parameters that effect a theshold is often complex (and not linear!)
+Over ±15% it looks like (almost) a straight line
 
-```{r, echo=TRUE}
+```{r, echo=FALSE, fig.width=9, fig.height=3.3}
 ggarrange(p1, p2)
 ```
+
+But we only looked at a small range...
+
+What do you think happens if *ethresh* is very low? very high? Sketch your prediction
+
+## Try a much wider range {.scrollable}
+
+Same model, same data - but now *ethresh* goes from 500 to 60000 kJ/m2
+
+```{r wide, echo=TRUE}
+ethresh_wide <- seq(from = 500, to = 60000, by = 500)
+
+# this time we just need the mean from each run
+mean_wide <- ethresh_wide %>% map_dbl(~ solarpv(
+  area = 0.1, solar = sierraczosolar, eunits = "kWhr",
+  g = FALSE, etype = "direct", ethresh = .x
+)$mean)
+
+wide <- data.frame(ethresh = ethresh_wide, mean = mean_wide)
+```
+
+## Sensitivity to *ethresh* is not linear {.nostretch}
+
+```{r wideplot, echo=TRUE, fig.width=9, fig.height=3.6}
+#| code-fold: true
+# grey band is the +-15% range that we looked at first
+# dashed line is the sunniest day in our data
+ggplot(wide, aes(ethresh, mean)) +
+  annotate("rect", xmin = 8500, xmax = 11500, ymin = -Inf, ymax = Inf, alpha = 0.2) +
+  geom_vline(xintercept = max(sierraczosolar$Kdown_direct), linetype = "dashed") +
+  geom_line(col = "orange", linewidth = 1.5) +
+  labs(
+    x = "Threshold Radiation (kJ/m2)", y = "Mean Annual Electricity (kWh/yr)"
+  )
+```
+
+Grey band: the ±15% we started with. Dashed line: the sunniest day
+
+## Why this shape?
+
+Think about how many days are below the threshold
+
+- **very low threshold**: almost every day is above it, so changing it hardly matters
+- **middle**: raising it pushes more and more days below, so electricity drops quickly
+- **very high threshold**: every day is already below it, so each increase matters less
+
+Sensitivity to parameters that affect a threshold is often complex (and not linear!)
+
+## Compare with *eff* {.nostretch}
+
+*eff* just multiplies everything - so it is a straight line over **any** range
+
+```{r effcompare, echo=TRUE, fig.width=7, fig.height=2.8}
+#| code-fold: true
+eff_wide <- data.frame(eff = seq(from = 0.1, to = 1, by = 0.05))
+eff_wide$mean <- eff_wide$eff %>% map_dbl(~ solarpv(
+  area = 0.1, solar = sierraczosolar, eunits = "kWhr",
+  g = FALSE, etype = "direct", eff = .x
+)$mean)
+
+ggplot(eff_wide, aes(eff, mean)) +
+  geom_line(col = "blue", linewidth = 1.5) +
+  labs(x = "Efficiency", y = "Mean Annual Electricity (kWh/yr)")
+```
+
+**Take home**: what you conclude about sensitivity can depend on the range you explore
 
 ## Something to think about- what matters more uncertainty in *ethresh* or *eff*?
 

@@ -1,5 +1,5 @@
 ---
-title: "Lecture12_discussion_section"
+title: "Discussion: extra LHS example"
 format: html
 editor: visual
 ---

@@ -25,26 +25,24 @@ project:
     # Items marked "# -" are hidden until taught: remove the "# " to publish.
     - index.qmd
     - lectures_qmd/intro_lecture.qmd
-    - lectures_qmd/lecture2.conceptual.simple.qmd
-    # - lectures_qmd/lecture3.building_models.qmd
+    # - lectures_qmd/lecture2.conceptual.simple.qmd
+    # - lectures_qmd/lecture3_typesofmodels.qmd
     # - lectures_qmd/lecture4_informal_sensitivity.qmd
     # - lectures_qmd/lecture5_multiplepars.qmd
     # - lectures_qmd/Lecture6_buildingblocks.qmd
-    # - lectures_qmd/lecture6b_RHESSys_conceptual.qmd
-    # - lectures_qmd/lecture7_sensitivity.qmd
-    # - lectures_qmd/lecture8_sensitivity_sobol.qmd
-    # - lectures_qmd/lecture9_simpledynamic.qmd
-    # - lectures_qmd/lecture10_moredynamic.qmd
-    # - lectures_qmd/lecture10.5_abitmoredynamic.qmd
-    # - lectures_qmd/lecture11_sensitivity_withODE.qmd
-    # - lectures_qmd/lecture12_disturbance.qmd
-    # - lectures_qmd/more_dynamic_model_example.qmd
+    # - lectures_qmd/lecture7_RHESSys_conceptual.qmd
+    # - lectures_qmd/lecture8_sensitivity.qmd
+    # - lectures_qmd/lecture9_sensitivity_sobol.qmd
+    # - lectures_qmd/lecture10_AI_for_sensitivity.qmd
+    # - lectures_qmd/lecture11_simpledynamic.qmd
+    # - lectures_qmd/lecture12_moredynamic.qmd
+    # - lectures_qmd/lecture13_sensitivity_withODE.qmd
+    # - lectures_qmd/lecture14_disturbance.qmd
     # - lectures_qmd/lecture15_twovardynamic.qmd
-    # - lectures_qmd/Lecture16_calibration1.qmd
-    # - lectures_qmd/Lecture16_Calibration.qmd
-    # - lectures_qmd/Lecture17B_Calibration2.qmd
-    # - lectures_qmd/lecture17_optimize.qmd
-    # - lectures_qmd/lecture17C_optimizewithsobol.qmd
+    # - lectures_qmd/Lecture17_calibration1.qmd
+    # - lectures_qmd/Lecture18_Calibration.qmd
+    # - lectures_qmd/lecture19_optimize.qmd
+    # - lectures_qmd/extra_diffusion.qmd
     # - lectures_qmd/wrap_up.qmd
     # - DiscussionSections/discussion1_Conceptual_Models.qmd
     # - DiscussionSections/discussion2_informal Sensitivity.qmd
@@ -92,49 +90,46 @@ website:
         menu:
           - text: "1. What is a model?"
             href: lectures_qmd/intro_lecture.qmd
-          - text: "2. Types of models"
-            href: lectures_qmd/lecture2.conceptual.simple.qmd
-          # - text: "3. Building models"
-          #   href: lectures_qmd/lecture3.building_models.qmd
+          # - text: "2. Types of models"
+          #   href: lectures_qmd/lecture2.conceptual.simple.qmd
+          # - text: "3. Types of models and choosing a model"
+          #   href: lectures_qmd/lecture3_typesofmodels.qmd
           # - text: "4. Informal sensitivity analysis"
           #   href: lectures_qmd/lecture4_informal_sensitivity.qmd
           # - text: "5. Multiple parameter variation"
           #   href: lectures_qmd/lecture5_multiplepars.qmd
           # - text: "6. Multi-component models"
           #   href: lectures_qmd/Lecture6_buildingblocks.qmd
-          # - text: "6b. Multi-component models at scale: RHESSys"
-          #   href: lectures_qmd/lecture6b_RHESSys_conceptual.qmd
-          # - text: "7. Formal sensitivity analysis"
-          #   href: lectures_qmd/lecture7_sensitivity.qmd
-          # - text: "8. Sobol sensitivity analysis"
-          #   href: lectures_qmd/lecture8_sensitivity_sobol.qmd
-          # - text: "10. Dynamic models: analytical solutions"
-          #   href: lectures_qmd/lecture9_simpledynamic.qmd
-          # - text: "11. Dynamic models: ODE solver"
-          #   href: lectures_qmd/lecture10_moredynamic.qmd
-          # - text: "12. More on dynamic models"
-          #   href: lectures_qmd/lecture10.5_abitmoredynamic.qmd
+          # - text: "7. Multi-component models at scale: RHESSys"
+          #   href: lectures_qmd/lecture7_RHESSys_conceptual.qmd
+          # - text: "8. Formal sensitivity analysis"
+          #   href: lectures_qmd/lecture8_sensitivity.qmd
+          # - text: "9. Sobol sensitivity analysis"
+          #   href: lectures_qmd/lecture9_sensitivity_sobol.qmd
+          # - text: "10. AI for sensitivity analysis"
+          #   href: lectures_qmd/lecture10_AI_for_sensitivity.qmd
+          # - text: "11. Dynamic models: analytical solutions"
+          #   href: lectures_qmd/lecture11_simpledynamic.qmd
+          # - text: "12. Dynamic models: ODE solver"
+          #   href: lectures_qmd/lecture12_moredynamic.qmd
           # - text: "13. Sensitivity with dynamic models"
-          #   href: lectures_qmd/lecture11_sensitivity_withODE.qmd
-          # - text: "14. Growth and disturbance"
-          #   href: lectures_qmd/lecture12_disturbance.qmd
+          #   href: lectures_qmd/lecture13_sensitivity_withODE.qmd
+          # - text: "14. Disturbance, harvest and stability"
+          #   href: lectures_qmd/lecture14_disturbance.qmd
           # - text: "15. Two variables and stability"
           #   href: lectures_qmd/lecture15_twovardynamic.qmd
+          # 16. Guest lecture (no slides)
           # - text: "17. What makes a good model"
-          #   href: lectures_qmd/Lecture16_calibration1.qmd
-          # - text: "18. Calibration"
-          #   href: lectures_qmd/Lecture16_Calibration.qmd
-          # - text: "19. Calibration part 2"
-          #   href: lectures_qmd/Lecture17B_Calibration2.qmd
+          #   href: lectures_qmd/Lecture17_calibration1.qmd
+          # - text: "18. Calibration and uncertainty"
+          #   href: lectures_qmd/Lecture18_Calibration.qmd
+          # - text: "19. Optimization"
+          #   href: lectures_qmd/lecture19_optimize.qmd
           # - text: "20. Wrap up"
           #   href: lectures_qmd/wrap_up.qmd
           # - text: "---"   # separator above the extras
-          # - text: "Extra: Optimization"
-          #   href: lectures_qmd/lecture17_optimize.qmd
-          # - text: "Extra: Optimization with Sobol"
-          #   href: lectures_qmd/lecture17C_optimizewithsobol.qmd
-          # - text: "Extra: Dynamic systems with AI assistance"
-          #   href: lectures_qmd/more_dynamic_model_example.qmd
+          # - text: "Extra: Diffusion: summarizing a spatial dynamic model"
+          #   href: lectures_qmd/extra_diffusion.qmd
 
       # Discussion menu is hidden until the first discussion: uncomment
       # these two lines along with at least one item below.

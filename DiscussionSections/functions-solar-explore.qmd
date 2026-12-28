@@ -1,0 +1,174 @@
+---
+title: "Discussion - Function/Models - Informal Sensitivity Set up"
+format: html
+---
+
+## Solar function example as code {.scrollable}
+
+Model Code
+
+You need *tidyverse*, *here* libraries to run.
+
+```{r solar, echo=FALSE}
+library(tidyverse)
+library(here)
+
+source(here("R/solarpv.R"))
+solarpv
+
+# Read in some data
+# read in R formatted data
+load(here("Data/sierraczosolar.rda"))
+
+```
+
+## Some Data {.scrollable}
+
+We will plot to check that the input data makes sense
+
+- look at data
+- plot radiation by month
+
+```{r datacheck}
+# already in the format required for the model
+head(sierraczosolar)
+```
+
+## Plot {.scrollable}
+
+```{r datacheck2, echo=TRUE}
+# plot
+# lets make months names rather than labels
+
+sierraczosolar$month <- factor(
+  sierraczosolar$month,
+  levels = 1:12,
+  labels = month.abb
+)
+
+# now plot
+ggplot(
+  sierraczosolar,
+  aes(x = month, y = (Kdown_direct + Kdown_diffuse), fill = month)
+) +
+  geom_boxplot() +
+  labs(x = "Month", y = "Solar Radiation (W/m2)") +
+  theme_bw()
+```
+
+## Run the model with this data {.scrollable}
+
+```{r, eval=TRUE, echo=TRUE}
+# run the model
+solarpv(
+        area = 0.1,
+        solar = sierraczosolar,
+        clr = "green",
+        eunit = "kWhr",
+        g = FALSE
+)
+
+# run and save results - but don't plot
+site1 <- solarpv(
+        area = 0.1,
+        solar = sierraczosolar,
+        clr = "green",
+        eunit = "kWhr",
+        g = FALSE
+)
+site1$mean
+site1$annual
+```
+
+# On your own
+
+- read through function code
+- run the model with the data
+- change parameters and re-run
+- turn graphing on
+
+# Visual Checking
+
+- what issue jumps out - what might be the cause?
+- how would you fix this?
+
+## What we are learning so far {.scrollable}
+
+How to find the "right" tool for the job
+
+- The importance of establishing a goal and a conceptual model - because all models are simplifications of reality
+
+- Identify model types - helps you to find the "right" tool for your question (we will expand on this)
+
+- Two parts - does it answer your question (conceptual model fit) and does it perform well enough
+
+- Basics of building your own model - modular, functions, inputs/outputs/parameters
+
+  - some parameters impact model transfer function, other I/O formatting
+
+# Answer to visual check {.scrollable}
+
+```{r}
+# remove the first year from the dataset
+sierraczosolar <- sierraczosolar %>%
+  filter(year > 1944 & year < 1954)
+
+# relabel the years so they start in 2001 (just to keep things simple)
+# adding 56 keeps leap days in real leap years (1948 -> 2004, 1952 -> 2008)
+sierraczosolar <- sierraczosolar %>%
+  mutate(year = year + 56)
+
+# now run the model again
+site1 <- solarpv(
+  area = 0.1,
+  solar = sierraczosolar,
+  clr = "green",
+  eunit = "kWhr",
+  g = TRUE
+)
+
+# keep cleaned up data set for future use
+save(sierraczosolar, file = here("Data/sierraczosolar_clean.rda"))
+```
+
+# Answer to visual check
+
+# My code to find issue and clean data {.scrollable}
+
+```{r}
+
+library(tidyverse)
+library(here)
+
+source(here("R/solarpv.R"))
+
+
+# Read in some data
+# read in R formatted data
+load(here("Data/sierraczosolar.rda"))
+
+# run model and plot
+solarpv(area = 0.1, solar = sierraczosolar, 
+        clr = "green", eunit = "kWhr", g=TRUE)
+
+# notice very low power in the first year
+# check input data
+head(sierraczosolar)
+
+# remove the first parital year from the dataset
+sierraczosolar <- sierraczosolar %>%
+  filter(year > 1944 & year < 1954)
+
+# relabel the years so they start in 2001 (just to keep things simple)
+# adding 56 keeps leap days in real leap years (1948 -> 2004, 1952 -> 2008)
+sierraczosolar <- sierraczosolar %>%
+  mutate(year = year + 56)
+
+# now run the model again
+site1 <- solarpv(area = 0.1, 
+          solar = sierraczosolar, clr = "green", eunit = "kWhr", g = TRUE)
+
+# keep cleaned up data set for future use
+save(sierraczosolar, file=here("Data/sierraczosolar_clean.rda"))
+
+```

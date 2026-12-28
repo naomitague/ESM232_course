@@ -19,7 +19,7 @@ You are doing this all the time - there are many reasons to make this process ex
 
 Inverse inference problem in the context of the environment
 
-Pair-Share
+Pair-Share you inverse inference problem....
 
 # Conceptual Models
 
@@ -35,11 +35,15 @@ Pair-Share
 
 - Know what the goal is of your modeling project - precisely
 
-- Use that to decide what to include/exclude
+- Use that to decide what to include/exclude (because models are simplifications)
 
-- Define inputs and outputs
+  - examples?
 
-# Some definitions
+  - am I including earth quake in my internal model of what food to buy at the grocery store
+
+- Helpful starting place: inputs and outputs
+
+# But first: Some definitions
 
 **Inputs** : Varying; think *x* of a *x* vs. *y* regression
 
@@ -55,6 +59,8 @@ Pair-Share
 
 **Parameters** : Slope and intercept of the line
 
+What's missing? Why might this model be useful?
+
 The US "changes in unemployment -- GDP growth" regression with the 95% confidence bands.
 
 ![](img/GDP.png)
@@ -68,7 +74,7 @@ Often helpful to start at the end: **Outputs**
 *Problem*: how will forest carbon sequestration change if fire frequency increases with warming
 
 - What might be the outputs of a model?
-- What might be the assumptions
+- What might be the assumptions?
 
 # Example1
 
@@ -173,7 +179,7 @@ Pictorial representation your model and what needs to be included in the model t
 
 There are many software tools available for generating conceptual models, I like
 
-[Diagrams.net](https://www.diagrams.net/)
+[DrawIO](drawio.com)
 
 # Example of a hydrology model (conceptual diagram)
 
@@ -181,9 +187,13 @@ There are many software tools available for generating conceptual models, I like
 
 *PhD of Norman Crawford under supervision of Ray K Linsley at Stanford University in 1962*
 
-# Example of a model to classify harzard risk
+- Inputs. - precipitation
 
-![](img/cmclassify.png)
+- Outputs - runoff, baseflow, surface outflow
+
+- Also shows connections
+
+Assumptions?
 
 # Example more complex model - Fire Regime Model
 
@@ -193,7 +203,7 @@ There are many software tools available for generating conceptual models, I like
 
 ![](img/cmseri.png)
 
-# expansion on one of theh 'boxes'
+# expansion on one of the 'boxes'
 
 ![](img/RHESSys.png)
 
@@ -211,81 +221,7 @@ There are many software tools available for generating conceptual models, I like
 
 - What are some key assumptions?
 
-# Types of Model
-
-There are many different ways to classify models
-
-A *useful* classification looks at how models deal with space, time, and process
-
-Useful because the *type* of model will have implications for how you *build* and *use/run* the model
-
-## Stochastic - Deterministic
-
-**Stochastic**: Model output is the probability of flood events of a magnitude greater than 500 m3/sec given rainfall probability distribution (artificial or generated from data) for a 100km2 watershed
-
-**Deterministic**: Model output is the depth of flood given a rainfall event of 10cm over a 100km2 watershed
-
-## Stochastic - Deterministic
-
-![stochastic-deterministic](img/cm_hydro.gif)
-
-# Lumped …Spatially distributed
-
-**Lumped** - single point in space, or space doesn’t matter
-
-**Spatially distributed** - model is applied to different “patches” in space
-
-- spatial units are independent
-- spatial units interact with each other
-
-![](img/spatial.001.png)
-
-# Climate models are good examples of spatially distributed models
-
-[source](http://eo.ucar.edu/staff/rrussell/climate/modeling/climate_model_resolution.html)
-
-![](img/gcm_spatial.jpeg)
-
-Resolution matters for spatial models
-
-# Static- Dynamic Time Varying
-
-Static - Processes or Variables modeled do not evolve with time
-
-Dynamic - model elements evolve through time - variables/results at one time step typically depends on previous time step
-
-![](img/temporal.001.png)
-
-# Example of a time varying (dynamic) model
-
-Modeling disease through time
-
-[source](http://www.econometricsbysimulation.com/2013/05/sir-model-flue-season-dynamic.html)
-
-![](img/disease_time.png)
-
-# Abstract - Physically/Process based
-
-**Abstract** - relationship between inputs and output depends on parameters that don’t necessarily have a physical meaning - **machine learning models** are good examples
-
-**Physically based** - parameters do have a physical meaning (could be measured) - relationships derived from first principles (theory) of how things work
-
-# Physically based can be "approximate"
-
-Think...simple bucket model
-
-![](img/bucket.jpeg)
-
-# Why the type of models matters
-
-- assumptions
-- implementation
-- output
-  - format
-  - analysis
-  - visualization
-
-# Assignment 2 - Due Jan 13th 8am
+# Assignment 2 - Due Jan 12th 8am
 
 [Assignment 2](../assignments/Assignment2_ConceptualModel.html)
 
@@ -298,3 +234,10 @@ Think...simple bucket model
   - inputs, parameters and outputs
   - relationships/processes
   - assumptions
+- Sketch a conceptual model (see assignment for details on what to hand in)
+
+I may share some of the conceptual models in next Tuesday's class - and bring to class so we can do some pair and share
+
+# Why this matters
+
+Often experts (and that expert might be an AI) write model code - The part of modeling that still depends on you is deciding what the model should represent and why. In this assignment you practice making those decisions explicit. (and dialogue with a group to come up with a conceptual model)

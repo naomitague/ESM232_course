@@ -34,15 +34,15 @@ $$
 
 where:
 
--   $E$ is the energy produced (kWh),
--   $A$ is the solar panel area (m$^2$),
--   $r$ is the panel yield (dimensionless, 0–1), representing manufacturer efficiency (typically $\sim 0.2$),
--   $PR$ is the performance ratio (dimensionless, 0–1), accounting for site-specific losses (typically $\sim 0.75$),
--   $H$ is the annual average solar radiation (kWh m$^{-2}$).
+- $E$ is the energy produced (kWh),
+- $A$ is the solar panel area (m$^2$),
+- $r$ is the panel yield (dimensionless, 0–1), representing manufacturer efficiency (typically $\sim 0.2$),
+- $PR$ is the performance ratio (dimensionless, 0–1), accounting for site-specific losses (typically $\sim 0.75$),
+- $H$ is the annual average solar radiation (kWh m$^{-2}$).
 
 Write your function in R; make sure that you add documentation; include default values for *r* and *PR* in the function definition; save the function in a single file to upload to Canvas.
 
-### To summarize, submit the following by 8am Jan 8:
+### To summarize, submit the following by 8am Jan 7:
 
 1.  Fill out 'get to know you' survey on Canvas\
 2.  A single R file that implements the solar energy yield function (on Canvas)
@@ -51,9 +51,9 @@ You don't need to submit anything for the Lisa Felman Barrett blog - just think 
 
 ### *Grading Rubric*
 
--   Completed Survey (10 pts total)
--   Function implementation (20 pts total)
-    -   function written in R (5pts)
-    -   correct function syntax in R (5pts)
-    -   includes default values (5pts)
-    -   clear documentation (5pts)
+- Completed Survey (10 pts total)
+- Function implementation (20 pts total)
+  - function written in R (5pts)
+  - correct function syntax in R (5pts)
+  - includes default values (5pts)
+  - clear documentation (5pts)

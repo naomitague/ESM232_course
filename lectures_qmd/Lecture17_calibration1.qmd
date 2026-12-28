@@ -1,5 +1,5 @@
 ---
-title: "Lecture16 evaluating models"
+title: "Evaluating Models"
 format: revealjs
 execute: 
   echo: TRUE

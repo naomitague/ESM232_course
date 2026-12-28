@@ -40,6 +40,10 @@ Answer to a question
 
 Test a Hypothesis
 
+Write down an example of a model that you have run across - and which question it answers
+
+(pair-share)
+
 # Models are always simplifications
 
 [Simple Box](images/image2-01.png)
@@ -52,7 +56,11 @@ Watershed: Precipitation = Evapotranspiration + Change in Storage + Streamflow
 
 $P = ET + ΔS + Q$
 
+This model tells me that if ET goes up and P doesn't change you'll either get more storage or more streamflow - and that its proportional
+
 You are using models all the time - you just don't know it!
+
+What are you going to have for breakfast tomorrow? What did it depend on? (change Q)
 
 ## Key challenge: what simplification is useful? {.scrollable}
 
@@ -71,7 +79,14 @@ Beyond a simple model:\
 
 # Model Goals
 
-Because models are only approximations of reality - the most important part of the modelling process is knowing **why** you want to build a model
+And any time you are asking questions like....its good to start with a model
+
+- What if?
+- How Much?
+- Which Alternative?
+- Why is this happening?
+
+Because models are only approximations of reality - the most important part of the modelling process is knowing precisely **why** you want to build a model
 
 # Model Goals
 
@@ -89,7 +104,7 @@ Actual goal(s) needs to be more precisely defined
 
 What are "big" \#'s, "little" \#'s as controls on phenomena
 
-The is often the role of *inverse inference* models - for example using a GCM to assess whether CO2 emissions can explain trends in warming temperature
+For example using a GCM to assess whether CO2 emissions can explain trends in warming temperature - works because GCMs model mutiple controls on global temperature (variation in sun activity)
 
 This application of models is often in the form of a question
 
@@ -147,7 +162,7 @@ Goal: Help public understand why, even if temperature warms - glaciers might gro
 
 Examples?
 
-# For Next Class
+# For Next Class!
 
 [Assignment 1](../assignments/Assignment1_prep.qmd)
 

@@ -55,18 +55,18 @@ The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendan
 
 ## Tentative schedule
 
-| Week | Tuesday                                | Thursday                               | Discussion            |
-|------|----------------------------------------|----------------------------------------|-----------------------|
-| 1    | Intro: What is a model                 | Conceptual models                      | Conceptual models     |
-| 2    | Building models                        | Informal sensitivity analysis          | Informal sensitivity  |
-| 3    | Multiple parameter variation           | Multi-component models: RHESSys        | Building blocks       |
-| 4    | Formal sensitivity analysis            | Sobol sensitivity analysis             | Free                  |
-| 5    | Guest lecture                          | Dynamic models: analytical solutions   | Sobol sensitivity     |
-| 6    | Dynamic models: ODE solver             | More on dynamic models                 | Output summary        |
-| 7    | Sensitivity with dynamic models        | Disturbance and AI coding tools        | Free                  |
-| 8    | Two variables and stability            | Guest lecture                          | Two-variable stability|
-| 9    | What makes a good model                | Calibration                            | Calibration           |
-| 10   | Calibration part 2                     | Return to the big picture              |                       |
+| Week | Tuesday                                  | Thursday                           | Discussion             |
+|------|------------------------------------------|------------------------------------|------------------------|
+| 1    | Intro: What is a model                   | Conceptual models                  | Free                   |
+| 2    | Types of models and choosing a model     | Informal sensitivity analysis      | Informal sensitivity   |
+| 3    | Multiple parameter variation             | Multi-component models             | Building blocks        |
+| 4    | Multi-component models at scale: RHESSys | Formal sensitivity analysis        | Free                   |
+| 5    | Sobol sensitivity analysis               | AI for sensitivity analysis        | Sobol sensitivity      |
+| 6    | Dynamic models: analytical solutions     | Dynamic models: ODE solver         | Output summary         |
+| 7    | Sensitivity with dynamic models          | Disturbance, harvest and stability | Free                   |
+| 8    | Two variables and stability              | Guest lecture                      | Two-variable stability |
+| 9    | What makes a good model                  | Calibration and uncertainty        | Calibration            |
+| 10   | Optimization                             | Return to the big picture          |                        |
 
 ## Assignments
 

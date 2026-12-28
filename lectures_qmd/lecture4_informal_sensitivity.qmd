@@ -33,49 +33,13 @@ How to find the "right" tool for the job
 
   - some parameters impact model transfer function, other I/O formatting
 
-# Answer to visual check
-
-# My code to find issue and clean data {.scrollable}
-
-```{r}
-
-library(tidyverse)
-library(here)
-
-source(here("R/solarpv.R"))
-
-
-# Read in some data
-# read in R formatted data
-load(here("Data/sierraczosolar.rda"))
-
-# run model and plot
-solarpv(area = 0.1, solar = sierraczosolar, 
-        clr = "green", eunit = "kWhr", g=TRUE)
-
-# notice very low power in the first year
-# check input data
-head(sierraczosolar)
-
-# remove the first parital year from the dataset
-sierraczosolar <- sierraczosolar %>%
-  filter(year > 1944 & year < 1954)
-
-# now run the model again
-site1 <- solarpv(area = 0.1, 
-          solar = sierraczosolar, clr = "green", eunit = "kW", g = TRUE)
-
-# keep cleaned up data set for future use
-save(sierraczosolar, file=here("Data/sierraczosolar_clean.rda"))
-
-```
-
 ## Solar PV Model Review {.scrollable}
 
 Any questions about the function
 
-```{r solar, echo=TRUE}
+Data: real Sierra radiation data, with the years relabelled to start in 2001 to keep things simple
 
+```{r solar, echo=TRUE}
 source(here("R/solarpv.R"))
 
 
@@ -109,8 +73,7 @@ try it
 
 ```{r, echo=TRUE}
 # consider a different PV array has a non standard efficiency (0.6)
-site2 <- solarpv(area = 0.1, 
-        solar = sierraczosolar, g = FALSE, eff = 0.6)
+site2 <- solarpv(area = 0.1, solar = sierraczosolar, g = FALSE, eff = 0.6)
 site2$mean
 
 # Compare with previous site
@@ -118,10 +81,10 @@ site1$mean
 site2$mean
 
 # relative difference
-(site2$mean-site1$mean)/site1$mean * 100
+(site2$mean - site1$mean) / site1$mean * 100
 
 # relative difference in parameter
-(0.6-0.8)/0.8 * 100
+(0.6 - 0.8) / 0.8 * 100
 ```
 
 ## Informal Sensitivity Analysis {.scrollable}
@@ -179,18 +142,26 @@ Lets do this together
 ```{r sen1, eval=T, echo=TRUE}
 library(tidyverse)
 
-# first come up with varying values for efficiency 
+# first come up with varying values for efficiency
 # if we don't know efficiency exactly , lets try 20 samples
-
 
 eff <- rnorm(mean = 0.6, sd = 0.1, n = 20)
 
 # use map from purrr to run model for all values of eff
 # notice how map adds the one parameter that is missing from the input list
 
-site2 <- eff %>% map(~ solarpv(area = 0.1, 
-  solar = sierraczosolar, clr = "green", 
-  eunit = "kWhr", g = FALSE, etype = "direct", eff = .x))
+site2 <- eff %>%
+  map(
+    ~ solarpv(
+      area = 0.1,
+      solar = sierraczosolar,
+      clr = "green",
+      eunit = "kWhr",
+      g = FALSE,
+      etype = "direct",
+      eff = .x
+    )
+  )
 
 head(site2)
 ```
@@ -213,7 +184,6 @@ head(site2)
   - plot variation in each year due to variation in *eff*
 
 ```{r sen1b, eval=T}
-
 head(str(site2))
 # this is pretty messy - but we can extract a useful data structure,lets say we want
 # just the annual data (not the mean annual time series), and then reformat as a data frame with nice column names
@@ -244,8 +214,6 @@ WHY: If you want the one number that is the "best guess" given uncertainty
 - just need all the annual electricity by year
 
 ```{r sen2, eval=T, echo=TRUE}
-
-
 # now we could plot
 ggplot(site2df, aes(year, elect, group = year)) +
   geom_boxplot() +
@@ -271,8 +239,13 @@ site2_average <- site2df %>%
 # now add this to the plot - note that we remove the grouping by using group=1
 ggplot(site2df, aes(year, elect, group = year)) +
   geom_boxplot() +
-  labs(y = "Electricity in W") +
-  geom_line(data = site2_average, aes(year, elect, group = 1), col = "orange", lwd=2)
+  labs(y = "Electricity generated in kWhr") +
+  geom_line(
+    data = site2_average,
+    aes(year, elect, group = 1),
+    col = "orange",
+    lwd = 2
+  )
 ```
 
 ## How does efficiency impact mean annual electricity estimate {.scrollable}
@@ -300,12 +273,12 @@ site2_mean <- data.frame(eff = eff, elect = tmp)
 
 ```{r sene2, eval=T, echo=TRUE}
 ggplot(site2_mean, aes(y = mean)) +
-  geom_boxplot(fill="yellow") +
+  geom_boxplot(fill = "yellow") +
   labs(y = "Electricity in kWhr")
 
 # or to see what the sensitivity looks like
 ggplot(site2_mean, aes(eff, mean)) +
-  geom_point(size=2, col="orange") +
+  geom_point(size = 2, col = "orange") +
   labs(y = "Electricity in kWhr", x = "Solar Efficiency")
 
 # my best guess

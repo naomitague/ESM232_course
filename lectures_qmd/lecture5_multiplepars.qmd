@@ -128,6 +128,14 @@ We want to look at:
 1)  uncertainty in output due to both parameters
 2)  how each parameter influences the results
 
+# Try it with a partner
+
+- make a graphs to show how the sensitivity of mean annual electricity to each parameters
+
+- make a graph of the uncertainty in mean annual electricity (just care about uncertainty)
+
+# My answers
+
 ```{r plot_sensitivity, echo=TRUE}
 # plot - pick one of the 2 parameter as a color
 # try switching which parameter used for color
@@ -141,11 +149,25 @@ p2 <- ggplot(mean_elect, aes(eff, mean, col = ethresh)) +
   geom_point(cex = 2) +
   labs(y = "Mean Annual Electricity kWhr/yr", x = "Efficiency")
 p2
+
+# now total uncertainty
+p3 <- ggplot(mean_elect, aes(x = "", y = mean)) +
+  geom_violin(fill = "lightblue") +
+  geom_jitter(width = 0.05, alpha = 0.5) +
+  labs(x = "", y = "Mean Annual Electricity kWhr/yr")
+p3
+
+# or simpler boxplot
+p4<- ggplot(mean_elect, aes(x = "", y = mean)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(x = "", y = "Mean Annual Electricity kWhr/yr")
+p4
 ```
 
 What does looking at these graphs tell you?
 
 Is variation due to years big or small relative to parameter uncertainty?
+
 
 ## Interannual Variation {.scrollable}
 
@@ -248,7 +270,7 @@ for (i in 1:nsamples) {
 me <- cbind.data.frame(mean = mean_elect_for, parms)
 ggplot(me, aes(eff, mean, col = ethresh)) +
   geom_point(cex = 2) +
-  labs(y = "Mean Annual Electricity W", x = "Efficiency")
+  labs(y = "Mean Annual Electricity kWhr/yr", x = "Efficiency")
 
 tmp <- annual_elect_for %>% pivot_longer(cols = -c(year))
 
@@ -267,101 +289,10 @@ ggarrange(p1, p2)
 
 - why this is useful
 - two contexts
-  - variation in parameters is a scenario
+  - variation in parameters as a scenario
   - variation in parameter is uncertainty
 
 Real world examples Quiz:
 
 Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - how might you define uncertainty
 
-# Building models with blocks
-
-Functions can always embed other functions - and in models the output of one model may be the input to another
-
-- loosely coupled models - output from one becomes input the other, but this step is necessarily automatic
-- fully coupled - models exchange input and outputs (feedback systems) inside a larger wrapper model (think of it as the *meta* model)
-
-## Example of a loosely coupled model
-
-Generating profit from power generation
-
-Will allow us to compare profits from solar and reservoir power generation
-
-First step: diagram of our model
-
-```{r  out.width="75%", out.height="75%", echo=FALSE }
-library(knitr)
-include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg" ))
-```
-
-## Defining our boxes/submodels {.scrollable}
-
-To start - lets create what we need to compute net present value of profit from power generated for multiple years
-
-We can re-use this to compute profit for power from either source
-
-- compute_profit_frompower.R
-
-The profit function also 'calls' another function to compute net present value
-
-- compute_NPV
-
-  - inputs: value, time, discount rate
-
-  - output net present value of input value provide as some time in the future
-
-- compute_profit_frompower
-
-  - inputs: energy, year (energy was produced in) price, discount rate
-  - outputs: single dataframe with columns for
-    - energy
-    - year
-    - net (profit from energy in that year)
-    - netpre (net present value of that profit)
-
-Lets assume current price per er unit of energy is \$0.3 /kWh, discount rate is 4% - keep these are variables so we can carry them through
-
-```{r valuep, echo=TRUE}
-source(here("R/compute_NPV.R"))
-source(here("R/compute_profit_frompower.R"))
-
-best_guess_price <- 0.3  # $/kWh
-best_guess_discount <- 0.04  # 4%
-
-compute_profit_frompower
-
-compute_NPV
-
-# use output from our solar model as input to profit
-# See previous lecture4_informal_sensitivity.qmd  or informal_sensitivity.qmd
-load(here("Data/annual_elect_solar.rda"))
-head(solar_annual_elect)
-
-profit_solar <- compute_profit_frompower(
-  energy = solar_annual_elect$elect,
-  year = solar_annual_elect$year,
-  price = best_guess_price, discount = best_guess_discount
-)
-
-head(profit_solar)
-
-
-
-p1=ggplot(profit_solar, aes(as.factor(year), netpre, group = year)) +
-  geom_boxplot() +
-  labs(y = "Profit in current $", x = "Year")
-p1
-#save profit_solar for use next class
-save(profit_solar, file = here("Data/profit_solar.rda"))
-```
-
-# Look at some of the building blocks
-
-- read through compute_NPV.R
-- read through compute_profit_frompower.R
-
-Notice that compute_profit_frompower uses compute_NPV (so you need to carry over parameters)
-
-What if price increased by a % each year? How would you modify **compute_profit_frompower** to account for that? Or alternatively - what if you wanted to input a different price for each year?
-
-With a partner try it...
