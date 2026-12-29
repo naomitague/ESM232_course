@@ -227,15 +227,6 @@ Assumptions?
 
 # Develop a Conceptual Model
 
-- Form groups of 3
-- With your group, come up with a modeling goal
-- Decide if the goal is understanding,prediction or communication
-- Brainstorm on important
-  - inputs, parameters and outputs
-  - relationships/processes
-  - assumptions
-- Sketch a conceptual model (see assignment for details on what to hand in)
-
 I may share some of the conceptual models in next Tuesday's class - and bring to class so we can do some pair and share
 
 # Why this matters

@@ -18,7 +18,6 @@ slide, "Model Selection: Representation" (xylem example), or move
 -->
 ```
 
-
 # Getting Started With Models
 
 # Share Conceptual Model from Assignment 2

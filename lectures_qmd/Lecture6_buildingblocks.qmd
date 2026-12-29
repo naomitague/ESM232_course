@@ -7,9 +7,11 @@ format:
 ---
 
 ```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
 library(ggpubr)
 library(here)
+set.seed(232) # same random samples every time we render
 ```
 
 # Building models with blocks
@@ -35,108 +37,31 @@ Will allow us to compare profits from solar and reservoir power generation
 
 First step: diagram of our model
 
-```{r  out.width="75%", out.height="75%", echo=FALSE }
-library(knitr)
-include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg" ))
+```{r out.width="75%", out.height="75%", echo=FALSE}
+knitr::include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg"))
 ```
 
-## Defining our boxes/submodels {.scrollable}
+## Our boxes/submodels {.scrollable}
 
-To start - lets create what we need to compute net present value of profit from power generated for multiple years
+**Power generation** (pick one)
 
-We can re-use this to compute profit for power from either source
+- *solarpv.R* - solar radiation, panel area, efficiency -> annual electricity
+- *power_gen.R* - reservoir height, flow rate, turbine efficiency -> power
 
-- compute_profit_frompower.R
+**Profit**
 
-The profit function also 'calls' another function to compute net present value
-
-- compute_NPV
-
+- *compute_profit_frompower.R*
+  - inputs: energy, year (energy was produced in), price, discount rate
+  - outputs: profit for each year, and its net present value
+- it 'calls' another function, *compute_NPV.R*
   - inputs: value, time, discount rate
+  - output: net present value of something you get in the future
 
-  - output net present value of input value provide as some time in the future
-
-- compute_profit_frompower
-
-  - inputs: energy, year (energy was produced in) price, discount rate
-  - outputs: single dataframe with columns for
-    - energy
-    - year
-    - net (profit from energy in that year)
-    - netpre (net present value of that profit)
-
-Lets assume current price per er unit of energy is \$0.3 /kWh, discount rate is 4% - keep these are variables so we can carry them through
-
-Lets test our compute_profit_frompower
-
-```{r valuep, echo=TRUE}
-source(here("R/compute_NPV.R"))
-source(here("R/compute_profit_frompower.R"))
-
-best_guess_price <- 0.3  # $/kWh
-best_guess_discount <- 0.04  # 4%
-
-compute_profit_frompower
-
-compute_NPV
-
-# use output from our solar model as input to profit
-# saved at the end of lecture5_multiplepars.qmd
-load(here("Data/annual_elect_solar.rda"))
-head(solar_annual_elect)
-
-profit_solar <- compute_profit_frompower(
-  energy = solar_annual_elect$elect,
-  year = solar_annual_elect$year,
-  price = best_guess_price, discount = best_guess_discount
-)
-
-head(profit_solar)
-
-
-
-p1=ggplot(profit_solar, aes(as.factor(year), netpre, group = year)) +
-  geom_boxplot() +
-  labs(y = "Profit in current $", x = "Year")
-p1
-#save profit_solar for use next class
-save(profit_solar, file = here("Data/profit_solar.rda"))
-```
-
-
-
-## Example of a loosely coupled model
-
-Generating profit from power generation
-
-Will allow us to compare profits from solar and reservoir power generation
-
-Recall diagram of our model
-
-```{r  out.width="75%", out.height="75%", echo=FALSE }
-library(knitr)
-include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg" ))
-```
-
-## Our submodels {.scrollable}
-
-- Power generation from solar radiation (solarpv.R)
-- Power generation from reservoir height and flow rate (power_gen.R))
-- Profit from power generation (compute_profit_frompower.R) (net present value) (compute_NPV.R)
-
-Why might we want to do this? What would this model allow us to do?
-
-## Putting it all together {.scrollable}
-
-Full picture of power options
-
-- run *compute_profit_frompower* for both hydro and solar power
-  - (loosely coupled models)
-- include informal parameter uncertainty analysis
-
-Notice that we can 're-use' our functions such as *compute_profit_frompower* for both sources of power (such as our reservoir power model) to build out our complete picture
+Notice that we can 're-use' the profit function for power from either source
 
 ## Why?
+
+Why might we want to do this? What would this model allow us to do?
 
 - Allows us to compare scenarios, accounting for parameter uncertainty
 
@@ -146,193 +71,283 @@ Notice that we can 're-use' our functions such as *compute_profit_frompower* for
   - accounting for parameter uncertainty
   - graphing to analyze results
 
-## First Power Model {.scrollable}
+# Putting it all together: a wrapper
 
-Lets generate some example output for our reservoir model
+A **wrapper** is a function whose main job is to run other functions in the right order
 
-In "real" application we'd have flow and height measurement here we will generate by sampling (think of it as test data)
+- each *box* in the diagram is a function
+- each *arrow* is an output passed along as the next input
+- the wrapper **is** the diagram, in code
 
-- we have measurements that tell us heights normally distributed with mean 15m and standard deviation 3.5m
+## What our wrapper does
 
-- we have measurements that tell us flow rates uniformly distributed between 0.001 and 0.3 m3/s
+*compute_power_profit*
 
-- reserovir efficiency varies uniformly from 0.5 to 0.7
+1. pick the power model: `type = "solar"` or `type = "reservoir"`
+2. send its electricity to the profit function (same one for both!)
+3. return mean and annual profit
+    - and mean and annual electricity, if we ask (`elect = TRUE`)
 
-## Code {.scrollable}
+## The wrapper {.scrollable}
 
-- generate sample inputs for each year
-  - corresponding to years that we have power for the solar model
-- generate uncertainty in efficiency
-- run power model for those inputs and parameter uncertainty
-- convert power (W) to energy (kWh) so units match what the profit model needs
-- compute profit from power
-
-(do some data reorganization as we go to make it easier to graph)
-
-```{r powerres, echo=TRUE}
-# repeating what we did before
-# lets start with hydro power
-source(here("R/power_gen.R"))
-
-# Step 1 - create some sample data for our reservoir model
-
-# we are 'making up' inputs for hydro power - to have it match the number of year
-# that we had solar values for, lets sets the number of runs equal to the number of years
-
-number_years <- length(profit_solar$year)
-
-reservoir_model_res <- as.data.frame(matrix(nrow = number_years, ncol = 3))
-
-colnames(reservoir_model_res) <- c("height", "flow", "power")
-
-# Step 2 - generate heights and flow rates
-reservoir_model_res$height <- rnorm(mean = 15, sd = 3.5, n = number_years)
-
-# check - a normal distribution can occasionally give us a negative height, which
-# isn't physically possible, so set any negative heights to 0 (empty reservoir)
-reservoir_model_res$height <- pmax(reservoir_model_res$height, 0)
-
-reservoir_model_res$flow <- runif(min = 0.001, max = 0.3, n = number_years)
-
-# Step 3 - generate uncertainty due to reservoir efficiency, lets assume that
-# we know its somewhere between 0.5 and 0.7
-Keff <- runif(min = 0.5, max = 0.7, n = 20)
-
-# Step 3 - apply model to get power for each height, flow rate (each year), across
-# uncertainty in efficiency
-reservoir <- Keff %>% map_dfc(~ power_gen(
-  height = reservoir_model_res$height,
-  flow = reservoir_model_res$flow, Keff = .x
-))
-
-colnames(reservoir) <- Keff
-
-# Step 4 - units! power_gen gives power (W) but profit needs energy (kWh)
-# so we need to know how many hours the turbine runs; assume 600 hours per year
-hours <- 600
-reservoir <- reservoir / 1000 * hours
-
-head(reservoir)
-
-
-# add years - remember we are making up data for the same years that we have solar
-reservoir$year <- profit_solar$year
-
-# reorganize for easier analysis
-reservoirg <- as.data.frame(reservoir) %>% pivot_longer(!year, names_to = "Keff", values_to = "energy")
-head(reservoirg)
+```{r showwrapper, eval=FALSE, code=grep("^#'", readLines(here("R/compute_power_profit.R")), invert=TRUE, value=TRUE)}
 ```
 
-# Now compute profit ( like we did for solar)....
+## Load the pieces
 
-```{r powerprofit, echo=TRUE}
+The submodels, and the wrapper that uses them
 
+```{r wrapper}
+source(here("R/solarpv.R"))
+source(here("R/power_gen.R"))
 source(here("R/compute_NPV.R"))
 source(here("R/compute_profit_frompower.R"))
-
-best_guess_price <- 0.3  # $/kWh
-best_guess_discount <- 0.04  # 4%
-
-# create profit from hydro
-profit_hydro <- compute_profit_frompower(energy = reservoirg$energy, year = reservoirg$year, price = best_guess_price, discount =best_guess_discount)
-compute_NPV
-
-names(profit_hydro)
+source(here("R/compute_power_profit.R"))
 ```
 
-## Plot
+## Things to notice {.scrollable}
 
-```{r powerresp, echo=TRUE}
-# plot
-ggplot(profit_hydro, aes(as.factor(year), netpre, group = year)) +
-  geom_boxplot() +
-  labs(y = "Net Present Value of Power in 2001 Dollars", x = "Year")
+- the wrapper does very little math itself - the submodels do the work
 
+- parameters are *passed through* to the submodel that needs them
 
+- **units have to match where boxes connect**
+  - *power_gen* gives power (W), but profit needs energy (kWh)
+  - so the wrapper needs the *hours* the turbine runs: W / 1000 \* hours
+  - we assume 600 hours per year
+
+- to add wind power, what would you change? What would stay the same?
+
+## Run it once: solar {.scrollable}
+
+Assume the price of energy is \$0.3 /kWh and the discount rate is 4% (the defaults)
+
+```{r onesolar}
+load(here("Data/sierraczosolar_clean.rda"))
+
+solar_run <- compute_power_profit(type = "solar", solar = sierraczosolar)
+
+solar_run
 ```
 
-## Compare Profit from hydro/reservoir with solar {.scrollable}
+## Run it once: reservoir
 
-```{r quicksum}
+Same function, different flag - use the same years, and ask for electricity too
 
-mean(profit_hydro$netpre)
-mean(profit_solar$netpre)
+```{r onehydro}
+years <- unique(sierraczosolar$year)
 
+hydro_run <- compute_power_profit(
+  type = "reservoir", years = years, elect = TRUE
+)
+
+hydro_run$mean_profit
+hydro_run$mean_elect
+```
+
+Height and flow are the same every year here - so why would annual profit still change?
+
+## Compare our best guesses
+
+```{r quickcompare}
+solar_run$mean_profit
+hydro_run$mean_profit
 ```
 
 Hydro wins? Right?
 
-## Comparison taking into account uncertainty. {.scrollable}
+# Now add uncertainty
 
-```{r power2, echo=TRUE}
+We only ran each model once, with one guess for each parameter
 
-a <- ggplot(profit_hydro, aes(year, netpre, group = year)) +
-  geom_boxplot() +
-  labs(title = "Hydro", y = "Net Present Values in 2001 Dollars", x = "Year")
-b <- ggplot(profit_solar, aes(year, netpre, group = year)) +
-  geom_boxplot() +
-  labs(title = "Solar", y = "Net Present Values in 2001 Dollars", x = "Year")
-ggarrange(a, b)
+## What are we uncertain about? {.scrollable}
+
+**Solar** (same as last class)
+
+- efficiency: normally distributed, mean 0.6, standard deviation 0.1
+- threshold radiation: 20000 kJ/m2, plus or minus 15%
+
+**Reservoir**
+
+In a "real" application we'd have height and flow measurements - here we make them up (think of it as test data)
+
+- height: normally distributed, mean 15m, standard deviation 3.5m
+- flow rate: uniformly distributed between 0.001 and 0.3 m3/s
+- turbine efficiency: uniformly distributed between 0.5 and 0.7
+
+## Sample the parameters
+
+One row = one model run
+
+```{r samples}
+nsamples <- 300
+
+solar_parms <- data.frame(
+  eff = rnorm(nsamples, mean = 0.6, sd = 0.1),
+  ethresh = runif(nsamples, min = 17000, max = 23000)
+)
+
+hydro_parms <- data.frame(
+  height = rnorm(nsamples, mean = 15, sd = 3.5),
+  flow = runif(nsamples, min = 0.001, max = 0.3),
+  Keff = runif(nsamples, min = 0.5, max = 0.7)
+)
+
+# check - height can't be negative
+hydro_parms$height <- pmax(hydro_parms$height, 0)
+
+head(hydro_parms, 3)
 ```
 
-## Better comparison - same graph
+## Run the wrapper for every row
 
-```{r powergraph, echo=TRUE}
-# put on one graph
-# combine to get a nice legend
-profit_hydro$etype <- "Hydro"
-profit_solar$etype <- "Solar"
-tmp <- rbind.data.frame(profit_hydro, profit_solar)
-ggplot(tmp, aes(as.factor(year), netpre, fill = etype)) +
-  geom_boxplot() +
-  labs(y = "Net Present Values in 2001 Dollars", x = "Year", fill = "Power Type") +
-  scale_fill_manual(values = c("blue", "orange"))
+*pmap* again - column names match the wrapper's parameter names
+
+```{r runall}
+solar_results <- pmap(solar_parms, compute_power_profit,
+  type = "solar", solar = sierraczosolar
+)
+
+hydro_results <- pmap(hydro_parms, compute_power_profit,
+  type = "reservoir", years = years
+)
+```
+
+That's the whole coupled model, 600 times
+
+## Pull out mean profit
+
+One value for each run - add it beside the parameters that made it
+
+```{r means}
+solar_parms$mean_profit <- map_dbl(solar_results, "mean_profit")
+hydro_parms$mean_profit <- map_dbl(hydro_results, "mean_profit")
+
+head(hydro_parms, 3)
+```
+
+## Compare, taking into account uncertainty
+
+```{r comparemean, fig.width=8, fig.height=4.5}
+#| code-fold: true
+both <- bind_rows(Solar = solar_parms, Hydro = hydro_parms, .id = "etype")
+
+ggplot(both, aes(etype, mean_profit, fill = etype)) +
+  geom_boxplot(show.legend = FALSE) +
+  scale_fill_manual(values = c(Hydro = "blue", Solar = "orange")) +
+  labs(x = "", y = "Mean annual profit (NPV, 2001 dollars)")
 ```
 
 ## How might we quantify uncertainty
 
-- look at spread of net present values
+- look at the spread of net present values
 
 ```{r quicksd}
-
-sd(profit_hydro$netpre)
-sd(profit_solar$netpre)
-
+both %>%
+  group_by(etype) %>%
+  summarize(mean = mean(mean_profit), sd = sd(mean_profit))
 ```
+
+## And for each year?
+
+```{r annual, fig.width=10, fig.height=5}
+#| code-fold: true
+annual <- bind_rows(
+  Solar = map_dfr(solar_results, "annual_profit"),
+  Hydro = map_dfr(hydro_results, "annual_profit"), .id = "etype"
+)
+
+ggplot(annual, aes(as.factor(year), profit, fill = etype)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c(Hydro = "blue", Solar = "orange")) +
+  labs(x = "Year", y = "Profit (NPV, 2001 dollars)", fill = "Power Type")
+```
+
+Why does profit go down over time?
 
 ## What we discovered
 
-While hydro profits are higher - they are more uncertain
+While hydro profits are a bit higher on average - they are much more uncertain
 
 What would you chose?
 
 What would a manager chose?
 
-Note - we considered uncertainty in just a few parameters Would accounting for uncertainty in price change our analysis? How?
+If we wanted to reduce uncertainty in hydro profits - what measurements would we make? (or what parameter might we focus on?) How would we figure that out?
 
-If we wanted to reduce uncertainty in hydro profits - what measurements would we make? (or what parameter might we focus on?) How would we figure that out? (something to think about)
+## Which parameter matters for hydro?
+
+```{r hydrosens, fig.width=10, fig.height=4}
+#| code-fold: true
+p1 <- ggplot(hydro_parms, aes(height, mean_profit)) + geom_point() +
+  labs(x = "Height (m)", y = "Mean annual profit ($)")
+p2 <- ggplot(hydro_parms, aes(flow, mean_profit)) + geom_point() +
+  labs(x = "Flow (m3/s)", y = "")
+p3 <- ggplot(hydro_parms, aes(Keff, mean_profit)) + geom_point() +
+  labs(x = "Turbine efficiency", y = "")
+ggarrange(p1, p2, p3, nrow = 1)
+```
+
+So what would you measure first?
+
+# Try it with a partner
+
+We considered uncertainty in just a few parameters. Would accounting for uncertainty in price change our analysis? How?
+
+Predict first - then change the code
+
+Hint: you don't need to touch the wrapper
+
+## My answer {.scrollable}
+
+Price is just another column of samples
+
+- say price is somewhere between \$0.2 and \$0.4 /kWh
+
+```{r pricesens}
+price <- runif(nsamples, min = 0.2, max = 0.4)
+
+solar_price <- select(solar_parms, eff, ethresh) %>% mutate(price)
+hydro_price <- select(hydro_parms, height, flow, Keff) %>% mutate(price)
+
+solar_price$mean_profit <- pmap(solar_price, compute_power_profit,
+  type = "solar", solar = sierraczosolar
+) %>% map_dbl("mean_profit")
+
+hydro_price$mean_profit <- pmap(hydro_price, compute_power_profit,
+  type = "reservoir", years = years
+) %>% map_dbl("mean_profit")
+
+bind_rows(Solar = solar_price, Hydro = hydro_price, .id = "etype") %>%
+  group_by(etype) %>%
+  summarize(mean = mean(mean_profit), sd = sd(mean_profit))
+```
+
+- uncertainty goes up for both - but it matters more for solar
+
+- hydro was already so uncertain (because of flow) that price adds little
 
 ## Workflow ideas
 
 - start with submodel sensitivity analysis
 - hydro - *eff, height, flow rate*
 - solar - *eff, ethresh, solar, PR, area*
-- build multi component model
+- build multi component model - with a wrapper to run it
 - additional sensitivity analysis (price, discount rate)
 
-Could build a wrapper to do this
+Models will often have a data structure (or file) of parameter values to explore
 
-Models will often have a data structure (or file) that parameter values to explore \* could build a function to read this in and run the model for each parameter set
+- you could build a function to read this in and run the model for each parameter set
 
 # Summary {.scrollable}
 
 - we built a multi component model to compare profit from two different power sources
 
-- we re-used functions to build out our model
+- we re-used functions to build out our model, and used a wrapper to put them together
 
 - we included parameter uncertainty analysis to see how that impacted our profit estimates
 
-- we saw how data organization is an important part of informal sensitivity analysis to make it easier to graph and analyze results
+- we saw how data organization is an important part of informal sensitivity analysis: one row of parameters for each run, with its result beside it
 
 ## What you can know about sensitivity before experimenting {.scrollable}
 

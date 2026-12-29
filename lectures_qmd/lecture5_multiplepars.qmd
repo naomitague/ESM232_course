@@ -20,7 +20,7 @@ library(here)
 
 ## This week
 
-- before we get to formal sensitivity anbalysis
+- before we get to formal sensitivity analysis
 
   - a bit more practice on data manipulation as part of sensitivity analysis
   - building models - making slightly more complex models by adding 'boxes' or submodels
@@ -168,7 +168,6 @@ What does looking at these graphs tell you?
 
 Is variation due to years big or small relative to parameter uncertainty?
 
-
 ## Interannual Variation {.scrollable}
 
 There is **uncertainty** in annual electricity due to both parameters and variation across years **sensitivity** to climate
@@ -270,7 +269,7 @@ for (i in 1:nsamples) {
 me <- cbind.data.frame(mean = mean_elect_for, parms)
 ggplot(me, aes(eff, mean, col = ethresh)) +
   geom_point(cex = 2) +
-  labs(y = "Mean Annual Electricity kWhr/yr", x = "Efficiency")
+  labs(y = "Mean Annual Electricity W", x = "Efficiency")
 
 tmp <- annual_elect_for %>% pivot_longer(cols = -c(year))
 
@@ -294,5 +293,4 @@ ggarrange(p1, p2)
 
 Real world examples Quiz:
 
-Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - how might you define uncertainty
-
+Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - describe how might you define uncertainty/s
