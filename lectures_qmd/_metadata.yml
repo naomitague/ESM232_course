@@ -1,0 +1,18 @@
+# Settings shared by every page in this folder.
+# Adds a "Home" link (bottom left of each slide) back to the course site.
+# It only shows on slide decks; ordinary html pages already have the navbar.
+# The same file is in lectures_qmd/ and DiscussionSections/.
+# (Don't nest this under `format: revealjs:` - that turns html pages into slides.)
+include-after-body:
+  - text: |
+      <style>
+        .course-home-link { display: none; }
+        @media screen {
+          html:not(.print-pdf):not(.reveal-print) .reveal ~ .course-home-link {
+            display: block; position: fixed; left: 48px; bottom: 10px; z-index: 30;
+            font: 16px/1.4 sans-serif; color: #003660; opacity: 0.6; text-decoration: none;
+          }
+          .reveal ~ .course-home-link:hover, .reveal ~ .course-home-link:focus { opacity: 1 !important; }
+        }
+      </style>
+      <a class="course-home-link" href="../index.html" title="Back to the course home page">&#8962; Home</a>
