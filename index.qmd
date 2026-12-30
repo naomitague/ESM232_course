@@ -58,8 +58,8 @@ The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendan
 | Week | Tuesday                                  | Thursday                           | Discussion             |
 |------|------------------------------------------|------------------------------------|------------------------|
 | 1    | Intro: What is a model                   | Conceptual models                  | Free                   |
-| 2    | Types of models and choosing a model     | Informal sensitivity analysis      | Informal sensitivity   |
-| 3    | Multiple parameter variation             | Multi-component models             | Building blocks        |
+| 2    | Types of models and choosing a model     | Building models                    | Informal sensitivity   |
+| 3    | Informal sensitivity analysis            | Multi-component models             | Building blocks        |
 | 4    | Multi-component models at scale: RHESSys | Formal sensitivity analysis        | Free                   |
 | 5    | Sobol sensitivity analysis               | AI for sensitivity analysis        | Sobol sensitivity      |
 | 6    | Dynamic models: analytical solutions     | Dynamic models: ODE solver         | Output summary         |

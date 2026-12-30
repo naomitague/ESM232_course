@@ -7,19 +7,6 @@ format:
 editor: visual
 ---
 
-```{=html}
-<!--
-Merged (Dec 2026) from lecture3_typesofmodels.qmd and lecture4_buildingmodels.qmd
-(original kept in archive/). Part 1: types of models. Part 2: choosing or building
-a model, ending with the solar PV function used in the next lecture.
-This is long for one class. If you need to trim, try: the reservoir "related types"
-slide, "Model Selection: Representation" (xylem example), or move
-"Steps: Design and Implement" into the next lecture's review.
--->
-```
-
-# Getting Started With Models
-
 # Share Conceptual Model from Assignment 2
 
 # How to start - what is my model
@@ -30,9 +17,9 @@ slide, "Model Selection: Representation" (xylem example), or move
 
 - What are your:
 
-- [Inputs]{style="color: lightblue;"}
+  - [Inputs]{style="color: lightblue;"}
 
-- [Outputs]{style="color: lightblue;"}
+  - [Outputs]{style="color: lightblue;"}
 
 - What’s in the box (the model itself) that gives you a relationship between outputs and inputs, type of model: [Transfer function]{style="color: blue;"}
 
@@ -48,50 +35,76 @@ Useful because the *type* of model will have implications for how you *build* an
 
 ## Stochastic - Deterministic
 
-**Stochastic**: Model output is the probability of flood events of a magnitude greater than 500 m3/sec given rainfall probability distribution (artificial or generated from data) for a 100km2 watershed
+**Stochastic**: Each time you run the model - even if inputs and output are the same - you get a different output - because model samples from probability distributions. Model estimates flood events by sampling from a rainfall probability distribution (artificial or generated from data) for a 100 km^2^ watershed
 
-**Deterministic**: Model output is the depth of flood given a rainfall event of 10cm over a 100km2 watershed
+**Deterministic**: Model output always gives you the same output for the same inputs -output is the depth of flood given a rainfall event of 10cm over a 100 km^2^ watershed. Model
 
 ## Stochastic - Deterministic
 
 ![stochastic-deterministic](img/cm_hydro.gif)
 
-# Lumped …Spatially distributed
+## Lumped …Spatially distributed
 
+:::::: columns
+::: {.column width="60%"}
+![](img/spatial.001.png)
+:::
+
+:::: {.column width="40%"}
+::: {style="font-size: 0.85em;"}
 **Lumped** - single point in space, or space doesn’t matter
 
 **Spatially distributed** - model is applied to different “patches” in space
 
 - spatial units are independent
 - spatial units interact with each other
+:::
+::::
+::::::
 
-![](img/spatial.001.png)
+## Climate models are good examples of spatially distributed models
 
-# Climate models are good examples of spatially distributed models
+::::: columns
+::: {.column width="60%"}
+![](img/gcm_spatial.jpeg){width="100%"}
+:::
 
+::: {.column width="40%"}
 [source](http://eo.ucar.edu/staff/rrussell/climate/modeling/climate_model_resolution.html)
 
-![](img/gcm_spatial.jpeg)
-
 Resolution matters for spatial models - What was your model?
+:::
+:::::
 
-# Static- Dynamic Time Varying
+## Static- Dynamic Time Varying
 
+::::: columns
+::: {.column width="60%"}
+![](img/temporal.001.png)
+:::
+
+::: {.column width="40%"}
 Static - Processes or Variables modeled do not evolve with time
 
 Dynamic - model elements evolve through time - variables/results at one time step typically depends on previous time step
+:::
+:::::
 
-![](img/temporal.001.png)
+## Example of a time varying (dynamic) model
 
-# Example of a time varying (dynamic) model
+::::: columns
+::: {.column width="60%"}
+![](img/disease_time.png)
+:::
 
+::: {.column width="40%"}
 Modeling disease through time
 
 [source](http://www.econometricsbysimulation.com/2013/05/sir-model-flue-season-dynamic.html)
 
-![](img/disease_time.png)
-
 Was your model time-varying, **dynamic** (time-dependency) - or just repeated through time
+:::
+:::::
 
 # Abstract - Physically/Process based
 
@@ -187,7 +200,7 @@ If we modified the model to estimate the probability distribution of power produ
 - how you might adapt to change the "type" of model - and why you might do that
 
 - ➡️ **Canvas Quiz**\
-  [Inverse Inference Quiz](https://ucsb.instructure.com/courses/30595/assignments/420117?display=full_width_with_nav)
+  Type of model Quiz
 
 # Choosing a model
 
@@ -234,6 +247,7 @@ Does it fit your conceptual model
   - space
   - time
 - Does it include key mechanisms?
+- Is it the right type of model?
 
 Can you use it to answer your question - can you change inputs/parameters that reflect scenarios you care about
 
@@ -268,215 +282,6 @@ Includes tree-impact on evapotranspiration and links between upslope and downslo
 
 ![RHESSys](img/rhessys_processes.png)
 
-## Model Selection: Representation
-
-Example Q2: As trees age does "hardening" of the arteries - e.g reduced rates of water flow in the xylem, impact their water use (evapotranspiration)?
-
 ![Within Plant Hydro Model](img/vascular.png)
 
 [*Citation: McElrone, A. J., Choat, B., Gambetta, G. A. & Brodersen, C. R. (2013) Water Uptake and Transport in Vascular Plants. Nature Education Knowledge 4(5):6*]{style="font-size:50%"}
-
-## Model Selection: Performance
-
-The other 1/2 of model selection is.....
-
-Will it estimate the outputs accurately enough?
-
-- ➡️ **Canvas Quiz**\
-  Model Performance
-
-Add an example of how you might evaluate a model to decide if the performance is good enough
-
-Pick an example
-
-- from your experience with working with models OR
-- from something you read OR
-- make something up that makes sense to you
-
-## Is it Good Enough?
-
-- Error small relative to:
-
-  - Model application (why do you need the estimate)
-  - Simulated effect size
-
-- Demonstrated improvement (its the best 'we've got') for the question that we are asking
-
-- Based on well established theory
-
-  - Literature/state of the art
-
-## Building your own model
-
-Why?
-
-- can't find an off the shelf model that fits your conceptual model
-
-- can't find an off the shelf model that works with the data you have
-
-- can't find an off the shelf model that performs well enough
-
-- you want to learn how models work
-
-- you want to be able to experiment with model structure
-
-## Steps: Design and Implement your model {.scrollable}
-
-- Decide on and describe Conceptual model
-
-- **Design** or Select your model
-
-- Translate diagram into a mathematical representation
-
-- Choose programming language
-
-- Define inputs (data type, units)
-
-- Define output (data type, units)
-
-- Define model structure
-
-- Write model
-
-- Document the model (meta data)
-
-- Test model
-
-## Building Models {.scrollable}
-
-Modularity! (Functions)
-
-The basic building blocks of models
-
-Functions are the “boxes” of the model
-
-- the transfer function that takes inputs and returns outputs
-- most languages have a function library (e.g. R, Python, C++)
-
-More complex models
-
-- made up of multiple functions;
-- boxes with arrows
-- *main* function that calls other functions, flow control
-- nested functions (functions that other functions and control the flow
-
-# For each box/function
-
-Decide on
-
-- Inputs and parameters
-
-- Outputs
-
-Data types, units (time and space aggregation), names should be (use descriptive names)
-
-**IMPORTANT**
-
-Place each function in its own file (x.R), and put all functions for a given project in *R* subdirectory
-
-## Solar Photovoltaic Model {.scrollable}
-
-**Design** - function that estimates solar pv power given inputs of radiation
-
-**Model inputs**: solar radiation (daily direct and diffuse)
-
-**Model outputs**: power generated each year and average power over time
-
-**Parameters**: panel efficiency, system performance, units, type of array (uses diffuse or not), plot Y/N
-
-Some of these options such as whether to plot determine outputs from the function
-
-AND the type of array to determine whether it uses diffuse radiation, these parameters change how the function/model works (slightly more complex than homework)
-
-## Solar function {.scrollable}
-
-The energy produced by a solar panel system is given by
-
-$$
-E = \sum{A \cdot eff_{adjusted} \cdot solar \cdot PR}
-$$
-
-where:
-
-- $E$ is the energy produced (kJ/yr),
-- $A$ is the solar panel area (m$^2$),
-- $eff_{adjusted}$ submodel - depends on energy
-- $PR$ is the performance ratio (dimensionless, 0–1), accounting for site-specific losses (typically $\sim 0.75$),
-- $solar$ is daily solar radiation (kJm$^{-2}/day$).
-
-$$
-\mathrm{eff}_{\text{adjusted}} =
-\begin{cases}
-\mathrm{eff}, & \text{if } \mathrm{solar} > e_{\text{thresh}} \\[6pt]
-\mathrm{eff}\, * \max\!\left(0,\dfrac{\mathrm{solar}}{e_{\text{thresh}}}\right),
-& \text{if } \mathrm{solar} \le e_{\text{thresh}}
-\end{cases}
-$$
-
-- $ethresh$ Threshold solar radiation below which energy produced declines
-
-Other parameters that impact model transfer function
-
-- $etype$ what type of radiation can be used, *direct*, or *both*
-
-Models can also have formating options
-
-- type of output desired
-- units
-- graphs/data structures/data types
-
-## I/O {.scrollable}
-
-*Inputs*
-
-- $solar$ - data frame with columns $Kdown_{direct}$, and optionally $Kdown_{diffuse}$ ((kJ m$^{-2}/day$))
-- $A$ is the solar panel area (m$^2$),
-- $eff$ efficiency when radiation is above threshold (default 0.8)
-- $ethresh$ threshold radiation below which efficiency declines linearly (10000 (kJ m$^{-2}$))
-- $eunits$ desired units for output default "kJ" Joules, option "kWhr" for Watts
-- $PR$ is the performance ratio (dimensionless, 0–1), accounting for site-specific losses (typically $\sim 0.75$)
-
-*Formatting inputs*
-
-- $g$ TRUE/FALSE - True if you want to graph
-- $clr$ color of line on graph
-
-*Outputs*
-
-- annual energy produced (kJ/yr or kWhr/year),
-- optional graphs of energy produced by year
-
-# Code as a function
-
-Lets look at it
-
-- notice stored in its own file
-- inputs clearly defined with documentation
-- default values included
-- ouptuts clearly defined
-- nothing else in the file for the function definition
-
-``` r
-
-source(here("R/solarpv.R"))
-```
-
-# For discussion section
-
-I will provide code chunks for you on a git site, I will regularly update this to give you practice pulling from a repo
-
-Github Rep
-
-ESM232_EDS230_Examples
-
-We will use these examples in class
-
-Before discussion -
-
-- clone the repository,
-
-- run **InformalSensitivity.qmd,**
-
-- go through **InformalSensitivity.qmd** line by line and write down any questions you have
-
-- notice any potential data issues - and suggest corrections

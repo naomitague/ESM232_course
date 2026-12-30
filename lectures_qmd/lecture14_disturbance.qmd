@@ -144,7 +144,7 @@ How would you change the differential equation to implement this - try it!
 
 -   try changing the harvesting rate to see what happens
 
-## My answer {.scrollable}
+## My answer {.scrollable .nostretch}
 
 We can include harvesting in our forest with a new parameter **harv** (proportional harvesting rate))
 
@@ -600,7 +600,7 @@ rownames(sens_forest_C50$S) <- c("r", "harv","K")
 sens_forest_C50$S
 ```
 
-## Graph impact of harvest rate on growth accounting for uncertainty
+## Graph impact of harvest rate on growth accounting for uncertainty {.scrollable .nostretch}
 
 Use parameter that has the most impact on the output to color the points
 
@@ -754,7 +754,7 @@ ggplot(as.data.frame(res), aes(time, carbon)) +
 Think about what you would need to do to make this realistic
 
 
-## Baseline: fixed harvest with constant growth {.scrollable}
+## Baseline: fixed harvest with constant growth {.scrollable .nostretch}
 
 Same parameters we will use for the Brazil case study, but growth does not depend on precipitation
 

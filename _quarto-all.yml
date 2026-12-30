@@ -15,9 +15,12 @@
 project:
   output-dir: _preview_all
   render:
+    - "index.qmd"
+    - "lectures_qmd/intro_lecture.qmd"
+    - "lectures_qmd/lecture2.conceptual.simple.qmd"
     - "lectures_qmd/lecture3_typesofmodels.qmd"
-    - "lectures_qmd/lecture4_informal_sensitivity.qmd"
-    - "lectures_qmd/lecture5_multiplepars.qmd"
+    - "lectures_qmd/lecture4_buildingmodels.qmd"
+    - "lectures_qmd/lecture5_informal_sensitivity.qmd"
     - "lectures_qmd/Lecture6_buildingblocks.qmd"
     - "lectures_qmd/lecture7_RHESSys_conceptual.qmd"
     - "lectures_qmd/lecture8_sensitivity.qmd"
@@ -56,12 +59,16 @@ website:
     left:
       - text: "ALL lectures"
         menu:
+          - text: "1. What is a model?"
+            href: "lectures_qmd/intro_lecture.qmd"
+          - text: "2. Types of models"
+            href: "lectures_qmd/lecture2.conceptual.simple.qmd"
           - text: "3. Types of models and choosing a model"
             href: "lectures_qmd/lecture3_typesofmodels.qmd"
-          - text: "4. Informal sensitivity analysis"
-            href: "lectures_qmd/lecture4_informal_sensitivity.qmd"
-          - text: "5. Multiple parameter variation"
-            href: "lectures_qmd/lecture5_multiplepars.qmd"
+          - text: "4. Building models"
+            href: "lectures_qmd/lecture4_buildingmodels.qmd"
+          - text: "5. Informal sensitivity analysis"
+            href: "lectures_qmd/lecture5_informal_sensitivity.qmd"
           - text: "6. Multi-component models"
             href: "lectures_qmd/Lecture6_buildingblocks.qmd"
           - text: "7. Multi-component models at scale: RHESSys"

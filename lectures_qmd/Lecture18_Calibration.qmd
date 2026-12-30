@@ -49,7 +49,7 @@ will be sensitivity
 
 ## Hydrologic model example
 
-RHESSYs application to Sagehen Creek in California Sierra ![Sagehen](img/Sagehenloc.png)
+RHESSYs application to Sagehen Creek in California Sierra ![Sagehen](img/Sagehenloc.png){width="88%"}
 
 ## Hydrologic model example
 
@@ -97,7 +97,7 @@ p1+geom_line(data=subset(msage, wy == 1970), aes(as.Date(date), obs), linewidth=
 # try another year
 ```
 
-## Calibration metrics for each parameter set {.scrollable}
+## Calibration metrics for each parameter set {.scrollable .nostretch}
 
 -   NSE
 -   Low flow metrics
@@ -168,7 +168,7 @@ w8 = readRDS(here("Data/w8.RDS"))
 
 ```
 
-## Try again with low flow metrics {.scrollable}
+## Try again with low flow metrics {.scrollable .nostretch}
 
 a function that generates
 
@@ -227,7 +227,7 @@ best_par2 = which.max(results$low_month_cor)
 
 ```
 
-## Alternative Create a combined performance measure {.scrollable}
+## Alternative Create a combined performance measure {.scrollable .nostretch}
 
 -   combine multiple performance measures into a single one
 
@@ -317,7 +317,7 @@ ggplot(subset(msagel_mth, month==8), aes(accept, str))+geom_boxplot()+
   geom_hline(yintercept=mean_august_obs, col="red")+labs(y="Streamflow", x="Date")
 ```
 
-# Alternatively we could just use our combined metric
+## Alternatively we could just use our combined metric {.scrollable .nostretch}
 
 ```{r, echo=TRUE, eval=TRUE}
 

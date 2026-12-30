@@ -81,7 +81,7 @@ compute_profit_frompower
 compute_NPV
 
 # use output from our solar model as input to profit
-# saved at the end of lecture5_multiplepars.qmd
+# saved at the end of lecture5_informal_sensitivity.qmd
 load(here("Data/annual_elect_solar.rda"))
 head(solar_annual_elect)
 

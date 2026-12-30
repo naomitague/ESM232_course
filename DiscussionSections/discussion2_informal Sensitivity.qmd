@@ -31,7 +31,7 @@ There is a threshold radiation below which efficiency declines
 
 ## First try on your own - then I'll go through the results
 
-## Result
+## Result {.scrollable .nostretch}
 
 ```{r ethresh, echo=TRUE}
 

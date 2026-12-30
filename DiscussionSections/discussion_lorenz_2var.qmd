@@ -69,7 +69,7 @@ ggplot(resl, aes(time, value, col = var)) +
   geom_line()
 ```
 
-## Plot with different initial conditions
+## Plot with different initial conditions {.scrollable .nostretch}
 
 ```{r, lr2}
 # try with different initial conditions

@@ -216,7 +216,7 @@ ggplot(as.data.frame(Ptime), aes(year, P)) +
 
 ```
 
-## Comparing approaches {.scrollable}
+## Comparing approaches {.scrollable .nostretch}
 
 - analytical solution - based on integration (exppop.R) BEST
 - numerical integration by hand
@@ -345,7 +345,7 @@ filled.contour(res$qin, xlab = "Time", ylab = "Distance")
 # play with time step, space step and parameters
 ```
 
-## More examples
+## More examples {.scrollable .nostretch}
 
 ```{r}
 # what if we increase diffusivity

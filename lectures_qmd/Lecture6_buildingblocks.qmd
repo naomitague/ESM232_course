@@ -14,6 +14,14 @@ library(here)
 set.seed(232) # same random samples every time we render
 ```
 
+# Back to our client
+
+Our client would like to analyze how power generation (and associated profits) would change if they moved from an existing small scale hydroelectric dam to a solar array
+
+- so far we have built (and explored) the solar box
+
+- today we add the hydro and profit boxes, and put it all together
+
 # Building models with blocks
 
 Functions can always embed other functions - and in models the output of one model may be the input to another
@@ -35,9 +43,9 @@ Generating profit from power generation
 
 Will allow us to compare profits from solar and reservoir power generation
 
-First step: diagram of our model
+Recall the diagram of our model
 
-```{r out.width="75%", out.height="75%", echo=FALSE}
+```{r out.width="60%", out.height="60%", echo=FALSE}
 knitr::include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg"))
 ```
 
@@ -326,6 +334,16 @@ bind_rows(Solar = solar_price, Hydro = hydro_price, .id = "etype") %>%
 - uncertainty goes up for both - but it matters more for solar
 
 - hydro was already so uncertain (because of flow) that price adds little
+
+# What would you tell our client?
+
+Should they move from hydro to solar?
+
+- what would you recommend - and how sure are you?
+
+- what else would you want to know before deciding?
+
+- what box is missing from our model? (hint: they already have a dam, but not a solar array)
 
 ## Workflow ideas
 

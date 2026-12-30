@@ -218,7 +218,7 @@ But all we know is the report for each year
 
 Can we evaluate our model performance given this uncertainty?
 
-## Code
+## Code {.scrollable .nostretch}
 
 Two Conditions
 
@@ -317,7 +317,7 @@ p1+geom_line(data=subset(msage, wy == 1970), aes(as.Date(date), obs), linewidth=
 # try another year
 ```
 
-## Calibration metrics for each parameter set {.scrollable}
+## Calibration metrics for each parameter set {.scrollable .nostretch}
 
 -   NSE
 
@@ -385,8 +385,16 @@ How can we be more robust in parameter selection?
     -   average estimates from all parameters
     -   weight estimate from each parameter by performance
 
-# Using Performance to Weight Estimate
+## Using Performance to Weight Estimate
 
-Mean weighted estimate (MWE) - Weighted average of outputs by performance - Produces MWE (Mean Weighted Estimate)
+::::: {.columns}
 
+:::: {.column width="60%"}
 ![Equifinality](img/weights.png)
+::::
+
+:::: {.column width="40%"}
+Mean weighted estimate (MWE) - Weighted average of outputs by performance - Produces MWE (Mean Weighted Estimate)
+::::
+
+:::::

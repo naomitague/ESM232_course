@@ -19,7 +19,7 @@ You are doing this all the time - there are many reasons to make this process ex
 
 Inverse inference problem in the context of the environment
 
-Pair-Share you inverse inference problem....
+Pair-Share your inverse inference problem....
 
 # Conceptual Models
 
@@ -51,8 +51,16 @@ Pair-Share you inverse inference problem....
 
 **Outputs** : what you want to estimate
 
-# Simple model
+## Simple model
 
+::::: {.columns}
+
+:::: {.column width="58%"}
+![](img/GDP.png)
+::::
+
+:::: {.column width="42%"}
+::: {style="font-size: 0.8em;"}
 **Input** : Change in unemployment rate
 
 **Output** : Change in GDP
@@ -62,8 +70,10 @@ Pair-Share you inverse inference problem....
 What's missing? Why might this model be useful?
 
 The US "changes in unemployment -- GDP growth" regression with the 95% confidence bands.
+:::
+::::
 
-![](img/GDP.png)
+:::::
 
 # Goals
 
@@ -102,7 +112,7 @@ This is the **MOST** important step
 
 - What is in the "box" that translates inputs to outputs?
 
-**Good questions for statistical and machine learning models - why?**
+**Your conceptual model guides the design of physics-based, statistical and machine learning models**
 
 # Things to think about
 
@@ -118,7 +128,7 @@ This is the **MOST** important step
 
 2.  An amphibian (salamander or newt) population has declined in the Santa Monica Mountains
 
-**Pick one** - Quickly summarize what comes to your mind as the in inverse inference (conceptual) model that leads to this finding.
+**Pick one** - Quickly summarize what comes to your mind as the inverse inference (conceptual) model that leads to this finding.
 
 Write your answer in Quiz Inverse Inference on Canvas - you are brainstorming here - no need to "research"
 
@@ -181,13 +191,16 @@ There are many software tools available for generating conceptual models, I like
 
 [DrawIO](drawio.com)
 
-# Example of a hydrology model (conceptual diagram)
+## Example of a hydrology model (conceptual diagram)
 
+:::: {.columns}
+
+::: {.column width="58%"}
 ![](img/cmhydro.png)
+:::
 
-*PhD of Norman Crawford under supervision of Ray K Linsley at Stanford University in 1962*
-
-- Inputs. - precipitation
+::: {.column width="42%"}
+- Inputs - precipitation
 
 - Outputs - runoff, baseflow, surface outflow
 
@@ -195,13 +208,28 @@ There are many software tools available for generating conceptual models, I like
 
 Assumptions?
 
-# Example more complex model - Fire Regime Model
+[*PhD of Norman Crawford under supervision of Ray K Linsley at Stanford University in 1962*]{style="font-size: 0.7em;"}
+:::
 
+::::
+
+## Example more complex model - Fire Regime Model
+
+::::: {.columns}
+
+:::: {.column width="64%"}
+![](img/cmseri.png)
+::::
+
+:::: {.column width="36%"}
+::: {style="font-size: 0.8em;"}
 - More complex model couple sub-models ( may be a loose coupling where users connects submodels)
 
 - How do ecological and human factors interact to influence fire regimes
+:::
+::::
 
-![](img/cmseri.png)
+:::::
 
 # expansion on one of the 'boxes'
 

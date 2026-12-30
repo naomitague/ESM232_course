@@ -115,7 +115,7 @@ resfast_fixtime <- diff1(initialC = 100, nx = 10, dx = 0.5, nt = 100, dt = 0.5, 
 filled.contour(resfast_fixtime$conc, xlab = "time", ylab = "Distance Along Path", main = "Concentration through time and space")
 ```
 
-# Summarizing Model Output
+## Summarizing Model Output {.scrollable .nostretch}
 
 -   Summarize relative to what you care about
 
@@ -150,7 +150,7 @@ ggplot(resl, aes(time, conc, group = time)) +
   geom_boxplot()
 ```
 
-# Spatial summaries
+## Spatial summaries {.scrollable .nostretch}
 
 -   interested in how quickly the pollutant evens out through space
 

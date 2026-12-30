@@ -20,7 +20,7 @@ library(here)
 library(sensitivity)
 ```
 
-# Application
+## Application {.scrollable .nostretch}
 
 ```{r, rundiffusion}
 source(here("R/diffusion.R"))

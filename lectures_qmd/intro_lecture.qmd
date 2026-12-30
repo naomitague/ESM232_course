@@ -108,17 +108,25 @@ For example using a GCM to assess whether CO2 emissions can explain trends in wa
 
 This application of models is often in the form of a question
 
-# Example of Model for Understanding
+## Example of Model for Understanding
 
+::::: {.columns}
+
+:::: {.column width="58%"}
+![Example](../lectures/intro_lecture/assets/img/image3.png)
+::::
+
+:::: {.column width="42%"}
 In a particular place (Baltimore Harbor),
 
 Would temperature often be a limiting factor in eutrophication?
 
 At what times of year, would N-export matter?
 
-![Example](../lectures/intro_lecture/assets/img/image3.png)
-
 [US EPA Source](http://www.newworldencyclopedia.org/entry/File:Eutrophication.jpg) (hosted by New World Encyclopedia)
+::::
+
+:::::
 
 # Models for estimation and what if scenarios
 

@@ -183,7 +183,7 @@ $dP$ / $dt$ = $rP$
 
 This is a regular input-output function - that gives population after some time t
 
-## Simple Implementation {.scrollable}
+## Simple Implementation {.scrollable .nostretch}
 
 ```{r exppop1, echo=TRUE}
 
@@ -453,7 +453,7 @@ ggplot(as.data.frame(Ptime), aes(year, P)) +
 
 ```
 
-## Comparing approaches {.scrollable}
+## Comparing approaches {.scrollable .nostretch}
 
 -   analytical
 -   numerical integration by hand
@@ -504,7 +504,7 @@ $$
 \frac{dP}{dt} = r \, \max\!\left(0, 1 - \frac{P}{K}\right)
 $$
 
-## Explicit Solution is available {.scrollable}
+## Explicit Solution is available {.scrollable .nostretch}
 
 Even with carrying capacity there is an analytical solution, depending on how you think about carrying capacity
 

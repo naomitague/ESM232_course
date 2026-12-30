@@ -245,7 +245,7 @@ Can also provide:
 -   tol - tolerance (how close do you have to get )
 -   maximum - if maximum=T, finds the maximum; default is finding the minimum
 
-## Simple Example {.scrollable}
+## Simple Example {.scrollable .nostretch}
 
 Pollution as a function of temperature What temperature minimizes pollutant export? Easy to see from graph
 
@@ -282,12 +282,22 @@ result
 
 ## Optimization in R - a more complex example
 
+::::: {.columns}
+
+:::: {.column width="50%"}
+![](img/optorchard.jpeg)
+::::
+
+:::: {.column width="50%"}
+::: {style="font-size: 0.8em;"}
 Lets say we have an option to purchase irrigation water;
 
 -   the contract requires us to commit to purchasing the irrigation water for a number of years in the future;
 -   we want to know how much irrigation water to purchase to maximize our profit from growing almonds (or some other crop)
+:::
+::::
 
-![](img/optorchard.jpeg)
+:::::
 
 ## Optimization in R
 

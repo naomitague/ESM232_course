@@ -419,7 +419,7 @@ plot(senresult_rank)
 
 - how are they different from results for maximum yield
 
-## Code {.scrollable}
+## Code {.scrollable .nostretch}
 
 ```{r quantifying3}
 # combine parameter sets with output

@@ -1,5 +1,5 @@
 ---
-title: "Informal Sensitvity Continued"
+title: "Informal Sensitivity Analysis"
 format:
   revealjs:
     theme: solarized
@@ -18,12 +18,178 @@ library(ggpubr)
 library(here)
 ```
 
+## What we are learning so far {.scrollable}
+
+How to find the "right" tool for the job
+
+- The importance of establishing a goal and a conceptual model - because all models are simplifications of reality
+
+- Identify model types - helps you to find the "right" tool for your question (we will expand on this)
+
+- Two parts - does it answer your question (conceptual model fit) and does it perform well enough
+
+- Basics of building your own model - modular, functions, inputs/outputs/parameters
+
+  - some parameters impact model transfer function, other I/O formatting
+
+## Where we are in the big picture {.nostretch}
+
+:::::: columns
+::: {.column width="60%"}
+![](img/power_comparison_solar.png){width="100%"}
+:::
+
+:::: {.column width="40%"}
+::: {style="font-size: 0.85em;"}
+Our client wants to compare power (and profits) from their dam with a solar array
+
+- **Last class**: built the solar box, and varied one parameter (*eff*)
+
+- **Today**: graph those results, then vary more than one parameter
+
+- **Next**: add the hydro and profit boxes, and put it all together
+:::
+::::
+::::::
+
 ## This week
 
 - before we get to formal sensitivity analysis
 
   - a bit more practice on data manipulation as part of sensitivity analysis
   - building models - making slightly more complex models by adding 'boxes' or submodels
+
+## Recall: varying one parameter {.scrollable}
+
+Last class we ran the solar model for 20 values of efficiency, and put the annual results in a data frame
+
+```{r recap, echo=TRUE}
+source(here("R/solarpv.R"))
+load(here("Data/sierraczosolar_clean.rda"))
+
+# sample efficiency
+eff <- rnorm(mean = 0.6, sd = 0.1, n = 20)
+
+# run the model for each value
+site2 <- eff %>%
+  map(~ solarpv(
+    area = 0.1, solar = sierraczosolar, eunits = "kWhr",
+    g = FALSE, etype = "direct", eff = .x
+  ))
+
+# extract annual electricity
+tmp <- map_dfr(site2, `[`, c("annual"))
+site2df <- data.frame(year = tmp$annual$year, elect = tmp$annual$elect)
+head(site2df)
+```
+
+## Looking at results from informal sensitivity analysis {.scrollable}
+
+- [Box plots or Violin Plots of Model Output (where box shows effect of parameter uncertainty)]{style="color: green;"}
+
+WHY: To see how big the range of output might be relative to "uncertain" parameter range
+
+- [Plot Response against parameter value]{style="color: green;"}
+
+WHY: To see how the parameter influences the results
+
+- [Average across parameter uncertainty]{style="color: green;"}
+
+WHY: If you want the one number that is the "best guess" given uncertainty
+
+## Variation in annual electricity due to parameter uncertainty {.scrollable .nostretch}
+
+- boxplot
+- just need all the annual electricity by year
+
+```{r sen2, eval=T, echo=TRUE}
+# now we could plot
+ggplot(site2df, aes(year, elect, group = year)) +
+  geom_boxplot() +
+  labs(y = "Electricity generated in kWhr")
+```
+
+## Add an average or median line
+
+**Why?**
+
+- Summarizes parameter uncertainty\
+- Highlights interannual trends\
+- Easier comparison across years
+
+## Plot {.scrollable .nostretch}
+
+```{r sen2b,  eval=TRUE, echo=TRUE}
+# we also might want an average across parameter uncertainty
+site2_average <- site2df %>%
+  group_by(year) %>%
+  dplyr::summarize(elect = mean(elect))
+
+# now add this to the plot - note that we remove the grouping by using group=1
+ggplot(site2df, aes(year, elect, group = year)) +
+  geom_boxplot() +
+  labs(y = "Electricity generated in kWhr") +
+  geom_line(
+    data = site2_average,
+    aes(year, elect, group = 1),
+    col = "orange",
+    lwd = 2
+  )
+```
+
+## How does efficiency impact mean annual electricity estimate {.scrollable}
+
+- Data structure with *eff* and mean annual electricity
+- X-Y plots
+
+Organize the data
+
+```{r sene, eval=T, echo=TRUE}
+# we could also plot how the mean annual electricity varies with efficiency (eff from above)
+site2[[1]]
+
+tmp <- map_df(site2, `[`, c("mean"))
+
+# how variable is electricity generation (mean over all time) with uncertainty in solar efficiency
+
+site2_mean <- data.frame(eff = eff, elect = tmp)
+```
+
+## Plot {.scrollable}
+
+- how variable is the model output given parameter variation
+- how does the variation in parameter impact model output
+
+```{r sene2, eval=T, echo=TRUE}
+ggplot(site2_mean, aes(y = mean)) +
+  geom_boxplot(fill = "yellow") +
+  labs(y = "Electricity in kWhr")
+
+# or to see what the sensitivity looks like
+ggplot(site2_mean, aes(eff, mean)) +
+  geom_point(size = 2, col = "orange") +
+  labs(y = "Electricity in kWhr", x = "Solar Efficiency")
+
+# my best guess
+mean(site2_mean$mean)
+```
+
+# Sensitivity and Uncertainty
+
+- **Sensitivity analysis** is a way to explore how model outputs change when inputs or parameters are varied
+- **Uncertainty analysis** is a way to quantify the uncertainty in model outputs due to uncertainty in inputs or parameters
+
+Sensitivity is more general - and the first step in uncertainty analysis, but also useful for answering model questions - is exposure to pollutants sensitivity to changes in climate inputs
+
+# Informal Sensitivity - Learning Goals
+
+- comfortable varying parameters and playing with models
+- using models for understanding (by varying parameters)
+- practice building simple models
+- practice generating data structures for model output
+- practice graphing model output to explore sensitivity
+
+Learn to "play" with models
 
 ## Combined sensitivity analysis
 
@@ -134,7 +300,7 @@ We want to look at:
 
 - make a graph of the uncertainty in mean annual electricity (just care about uncertainty)
 
-# My answers
+## My answers {.scrollable .nostretch}
 
 ```{r plot_sensitivity, echo=TRUE}
 # plot - pick one of the 2 parameter as a color

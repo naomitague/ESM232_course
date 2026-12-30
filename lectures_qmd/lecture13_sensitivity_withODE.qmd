@@ -242,7 +242,7 @@ ggplot(tmp, aes(metric, value)) +
   geom_boxplot()+facet_wrap(~metric, scales="free")
 ```
 
-## Compute the sobol indicies for each metric {.scrollable}
+## Compute the sobol indicies for each metric {.scrollable .nostretch}
 
 -   save the *tell* to different objects so you can keep re-using the original sobol object
 

@@ -88,7 +88,7 @@ RHESSys applied to Sagehen Creek (California Sierra)
 
 ![Sagehen](img/Sagehenloc.png)
 
-## Same model, many parameter sets
+## Same model, many parameter sets {.scrollable .nostretch}
 
 ```{r msage, echo=TRUE, eval=TRUE}
 msage <- readRDS(here("Data/msage.RDS"))
