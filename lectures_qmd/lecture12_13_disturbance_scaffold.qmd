@@ -22,7 +22,7 @@ Removed: the Sobol/ODE error-message slides (already at the end of Lecture 11)
 and one duplicated "Lets consider forest growth" slide.
 Covers two classes: Lecture 12 (Feb 11) = disturbance and harvest;
 Lecture 13 (Feb 16) = from the first "Stability" slide on. Core path: disturbance -> harvest -> stability ->
-adding complexity -> Brazil time-varying case study.
+adding complexity -> Brazil time-varying case study -> random shocks (about 15 min).
 Optional (marked in slide titles): the Sobol harvest walkthrough (good practice for
 Assignment 6) and the AI-assistant example (repeats Lecture 8's workflow).
 -->
@@ -826,6 +826,85 @@ ggplot(as.data.frame(res_alt), aes(time, carbon)) +
 
 # why this pattern
 ```
+
+# Shocks: random pulse disturbance {.scrollable}
+
+Harvest every year is a [**press**]{style="color:orange"} disturbance. What about a [**pulse**]{style="color:orange"} - a fire, storm or insect outbreak that happens only in some years?
+
+We can use the same trick as precipitation: a time series of shocks is just another time-varying input
+
+$$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-sens*shock[time]*biomass$$
+
+-   $shock[time]$: did a shock happen this year? (1 = yes, 0 = no)
+
+-   $sens$: sensitivity - the fraction of biomass lost when a shock happens
+
+Is this shock exogenous or endogenous? What would you need to change to make it the other one?
+
+## Generating shocks {.scrollable}
+
+Say there is a 10% chance of a shock each year - sample from a binomial distribution, with one value for every year we simulate
+
+```{r makeshock, echo=TRUE}
+source(here("R/dforestshock.R"))
+dforestshock
+
+tm_shock <- seq(from = 1, to = 200)
+
+# so that we all get the same random shocks
+set.seed(2)
+shock <- rbinom(n = length(tm_shock), size = 1, prob = 0.1)
+
+# how many shocks did we get?
+sum(shock)
+```
+
+## Predict {.scrollable}
+
+Compare two forests that lose the same amount *on average*
+
+-   **Pulse**: lose 40% of biomass in a shock, with a 10% chance of a shock each year
+
+-   **Press**: lose 4% of biomass every year (0.4 * 0.1) - this is just our proportional harvest model
+
+From our stability analysis, the press forest settles at $K*(1-\frac{harv}{r})$
+
+**Quiz:** will the pulse forest settle at the same place? Sketch what you expect
+
+## Run it: pulse vs press {.scrollable}
+
+```{r runshock, echo=TRUE}
+Cinitial_shock <- 50
+shockparms <- list(r = 0.15, K = 100, sens = 0.4, shock = shock)
+pressparms <- list(r = 0.15, K = 100, harv = 0.4 * 0.1)
+
+# use euler so that the model steps one year at a time, and hits every shock
+# run the pulse forest (dforestshock)
+
+# run the press forest (dharvest)
+
+# combine and plot both through time
+
+# compare average biomass after the first 50 years
+```
+
+## What do you notice? {.scrollable}
+
+-   the press forest reaches a stable value; the pulse forest never settles
+
+-   but the pulse forest keeps recovering - would you call it stable? (think back to our *broader measure of stability*: persistence, staying within an expected range)
+
+-   the averages are not the same, even though the average loss rate is
+
+-   a different set of random shocks gives a different answer - try changing the seed
+
+## Try it with a partner {.scrollable}
+
+1.  How does sensitivity matter? Try *sens* of 0.2, 0.4 and 0.8
+
+2.  Shocks are not all the same size. Try a severity instead of yes/no: 85% of years no shock (0), 10% moderate (0.5), 5% severe (1)
+
+Hint: *sample()* can pick from a set of values with different probabilities
 
 ## Optional: build the same analysis with an AI assistant {.scrollable}
 

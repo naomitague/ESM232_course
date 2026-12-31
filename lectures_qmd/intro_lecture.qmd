@@ -113,7 +113,7 @@ This application of models is often in the form of a question
 ::::: {.columns}
 
 :::: {.column width="58%"}
-![Example](../lectures/intro_lecture/assets/img/image3.png)
+![Example](img/intro_example.png)
 ::::
 
 :::: {.column width="42%"}

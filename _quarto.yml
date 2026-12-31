@@ -62,7 +62,9 @@ project:
     # - assignments/Assignment8_Calibration.qmd
     # - assignments/wrapupassignment.qmd
   # Copied to the site as-is (linked from pages).
+  # The "!" line stops the private preview from being copied into docs/.
   resources:
+    - "!_preview_all/**"
     - syllabus.pdf
     - img/
     - papers/
