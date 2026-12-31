@@ -17,7 +17,7 @@ For example
 
 ## Sensitivity Analysis steps
 
-- Generate parameters (LHS, Sobol)
+- Generate parameters (Sobol)
 - Metrics function
 - Wrapper Function
 - Run wrapper function to get metrics for all parameter sets

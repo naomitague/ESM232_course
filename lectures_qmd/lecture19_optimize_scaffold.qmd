@@ -13,7 +13,7 @@ editor: visual
 <!--
 Merged (Dec 2026): lecture20_optimize.qmd + the Sobol-with-optimization exercise from
 lecture20C_optimizewithsobol.qmd (original in archive/). The calibration/GLUE recap that opened
-this lecture moved to Lecture 18; the AI discussion slides from 20C moved to Lecture 10.
+this lecture moved to Lecture 17; the AI discussion slides from 20C moved to Lecture 8.
 Kept the opening 'compare class results' plot (Assignment 8 picks).
 The Sobol exercise is an unfinished outline for live coding with an AI assistant.
 -->
@@ -77,7 +77,7 @@ ggplot(answers_df, aes(x = answercat, fill = answercat)) +
 
 ## From calibration to optimization {.scrollable}
 
-Last class: calibration - choosing parameters that make the model perform best
+Last week: calibration - choosing parameters that make the model perform best
 
 -   that is already a kind of optimization: *maximize performance by changing parameters*
 

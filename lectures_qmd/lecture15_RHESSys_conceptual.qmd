@@ -1,0 +1,151 @@
+---
+title: "Multi-component models at scale: RHESSys"
+format: revealjs
+theme: solarized
+resources: ["img/"]
+css: ["slides.css"]
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(here)
+```
+
+```{=html}
+<!--
+Lecture 15 (Week 8 Tuesday, Feb 23), after the dynamic models block and before model evaluation and calibration (Lectures 16-17).
+Originally the second half of the building-blocks class; now has its own slot.
+About 60 minutes, including about 20 for the paper discussion. Notes for Naomi are in ::: notes blocks (speaker view, press S).
+-->
+```
+
+## From building blocks to a big model
+
+- So far: small boxes (solar → power → profit) connected with wrappers, and dynamic models (populations, forests) that evolve through time
+- Real environmental models combine both ideas, with many more boxes
+- Today: a model built from many components, and **the conceptual choices behind it**
+- Key question for today: *how much of a big model do you actually need for your question?*
+
+## Back to a question from Lecture 3
+
+**Will a forest fire in the upper half of a watershed impact streamflow more than a similar fire lower in the watershed, nearer the stream?**
+
+With a partner (5 min), and **without looking at any model**:
+
+- Draw the *smallest* conceptual model that could answer this question
+- What is the output (which flow? what time scale?)
+- What processes must be in the box? What can you safely leave out?
+
+## Share
+
+- What did everyone include?
+- What did some groups include and others leave out?
+- Did anyone include *where* water goes after it leaves a hillslope? (lateral flow from upslope to downslope)
+
+::: notes
+Lecture 3's "initial ideas" slide had two components: why fire affects streamflow (tree ET) and why location matters (differences in water use, lateral downslope transport). Steer toward the second one: it's the part a lumped model can't capture.
+:::
+
+## Now the big model
+
+![RHESSys processes](img/rhessys_processes.png)
+
+## A model is a set of conceptual choices
+
+RHESSys made choices about
+
+- **Space:** how the landscape is divided up (hillslopes, patches) and how water moves between those units
+- **Time:** which processes run at which time step
+- **Processes:** which ones are represented mechanistically and which are simplified
+- **What's left out**
+
+::: notes
+This is the place for your own design story. Suggestions: - one structural decision that was made for a specific scientific question - one decision that was a compromise (data, computing, or the state of the science) - one decision you'd revisit now, and why Students rarely hear the reasoning behind a real model's design. Even 2–3 concrete examples make the point that the conceptual model came first and the code followed.
+:::
+
+## Which boxes matter for *this* question?
+
+Compare your small conceptual model with the RHESSys diagram
+
+- Which RHESSys components does the fire question actually need?
+- Which components are present but probably don't matter much for this question?
+- Is there anything in *your* model that RHESSys doesn't represent?
+
+**Quiz:** name one RHESSys component you think you could ignore for the fire question, and why
+
+## Why use a big model at all?
+
+- Your small model contains only what *you* thought mattered
+- A process-based model can show interactions you didn't expect (e.g. fire changes ET upslope, which changes water reaching downslope trees)
+- **But:** more components means more parameters, more data needs and more ways to be wrong
+- Model choice = matching the model's conceptual model to *your* question (Lecture 3: "is model structure appropriate?")
+
+## More parameters → more uncertainty
+
+RHESSys applied to Sagehen Creek (California Sierra)
+
+![Sagehen](img/Sagehenloc.png)
+
+## Same model, many parameter sets {.scrollable .nostretch}
+
+```{r msage, echo=TRUE, eval=TRUE}
+msage <- readRDS(here("Data/msage.RDS"))
+
+# each column V1, V2, ... is one RHESSys run with a different parameter set
+nruns <- ncol(msage) - 6
+nruns
+
+msagel <- msage %>%
+  pivot_longer(
+    cols = -c(date, month, day, year, wy, obs),
+    names_to = "run",
+    values_to = "str"
+  )
+
+ggplot(subset(msagel, wy == 1970), aes(as.Date(date), str, group = run)) +
+  geom_line(alpha = 0.2) +
+  labs(y = "Streamflow", x = "Date",
+       title = "Water year 1970: every line is a different parameter set")
+```
+
+::: notes
+Add streamflow units to the y-axis label. The full version of this analysis comes back in the evaluation and calibration lectures (16 and 17), so this is just a preview.
+:::
+
+## Predict (we will come back to this)
+
+The spread you just saw comes from uncertainty in a handful of parameters
+
+- **Quiz:** which *kinds* of parameters do you think cause most of the spread in summer low flow? In winter peak flow? Why might the answer differ?
+- Write it down. You already have the tools to test this kind of prediction (summary metrics + Sobol). We will come back to this ensemble next class, when we evaluate and calibrate models.
+
+::: notes
+If you have the parameter values behind the msage runs, this slide could name the actual parameters that were varied. The same ensemble could then be used later for a sensitivity analysis on real RHESSys output (sample-based methods like sensitivity::pcc() or srrc() work with random samples; Sobol needs its own sampling design).
+:::
+
+## RHESSys in practice: your papers {.scrollable}
+
+[Burke et al., 2021](../papers/Frontiers_Burke_Fueltreatments.pdf) and [Graup et al., 2022](../papers/JGR%20Biogeosciences%20-%202022%20-%20Graup%20-%20Subsurface%20Lateral%20Flows%20Buffer%20Riparian%20Water%20Stress%20Against%20Snow%20Drought%20%281%29.pdf)
+
+Find someone who focused on the *other* paper (10 min), and compare:
+
+- What question was the model used to answer? Which RHESSys components mattered most for it?
+- How was parameter uncertainty used?
+- What additional scenario would you run, and why?
+
+Then as a class: what is one question you still have about either paper?
+
+**Finalize** your write-up and update it on Canvas
+
+::: notes
+About 20 minutes: 10 in pairs, 10 as a class. Students were given these papers at the end of Lecture 14 (Feb 18) and uploaded a draft before class. If the split between papers is uneven, use groups of 3-4 with at least one person per paper.
+:::
+
+## Takeaways
+
+- Big models are built from boxes, just like ours
+- Every model, big or small, starts from a conceptual model: someone decided what's in the box
+- Choosing a model = checking that *its* conceptual model fits *your* question
+- More components → more parameters → sensitivity analysis is essential to know which ones matter

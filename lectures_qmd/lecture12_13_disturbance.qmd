@@ -1,0 +1,1015 @@
+---
+title: "Modeling Growth and Disturbance with Dynamic Models"
+format: revealjs
+theme: solarized
+resources: ["img/"]
+css: ["slides.css"]
+editor: visual
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(deSolve)
+library(here)
+library(sensitivity)
+```
+
+```{=html}
+<!--
+Merged (Dec 2026): lecture16_disturbance.qmd + the harvest, stability and
+time-varying-input material from more_dynamic_model_example.qmd (originals in archive/).
+Removed: the Sobol/ODE error-message slides (already at the end of Lecture 11)
+and one duplicated "Lets consider forest growth" slide.
+Covers two classes: Lecture 12 (Feb 11) = disturbance and harvest;
+Lecture 13 (Feb 16) = from the first "Stability" slide on. Core path: disturbance -> harvest -> stability ->
+adding complexity -> Brazil time-varying case study.
+Optional (marked in slide titles): the Sobol harvest walkthrough (good practice for
+Assignment 6) and the AI-assistant example (repeats Lecture 8's workflow).
+-->
+```
+
+
+## Ways to use dynamic models {.scrollable}
+
+Goal: To provide insight into environmental systems, and how they respond to intervention/disturbance/change
+
+-   predict how something we care above will change over space and/or time (*system evolution*)
+
+-   sensitivity analysis of output
+
+    -   output response to variation in inputs/parameters
+    -   quantifying how summary measures respond to variation in inputs/parameters
+
+## Disturbance {.scrollable}
+
+-   Sometimes we are interested in how dynamics of a system (through time or space) are influenced by a force of change
+
+    -   Press - continuous through time; slowly increasing or decreasing
+    -   Pulse - intervals/one-time - could be a shock to the system
+
+Examples?
+
+## Modelling disturbance {.scrollable}
+
+Disturbance is [**exogenous**]{style="color:orange"}, (modelled outside of the model and then input)
+
+Disturbance is integrated into the model [**endogenous**]{style="color:orange"}
+
+## Questions to ask {.scrollable}
+
+[Exogenous or Endogenous implementation]{style="color:orange"}
+
+-   do you care about feedbacks between the system state and disturbance frequency or severity
+    -   fire is a disturbance that influences vegetation; but vegetation influences likelihood of future fire (YES)
+    -   high intensity precipitation (flood events) might be a disturbance; but streamflow response probably doesn't impact likelihood of future high intensity precipitation (NO)
+-   do you have a model of the disturbance
+    -   could you integrate this model into your existing dynamic model
+
+## Tradeoffs {.scrollable}
+
+Exogenous is easier to implement; and may allow you to use output from another model even if there are feedbacks it might still be useful to see what happens after a disturbance
+
+Endogenous allows for a more complete integration of the disturbance
+
+## Modelling disturbance - an example {.scrollable}
+
+What would a model of forest growth look like if we harvest a forest on a regular basis
+
+Some possible options
+
+3.  Disturbance is **exogenous** (outside of the model)
+
+    -   initial conditions (e.g. start with a small forest after harvest and model growth)
+
+4.  Disturbance is integrated into the model **endogenous**
+
+    -   a fixed harvest every year
+
+    -   proportional harvest (% of current stock)
+
+We can build this on a forest growth model
+
+## Lets consider forest growth using our simple growth model {.scrollable}
+
+Modeling carbon growth in a forest
+
+-   r is growth rate
+-   K is maximum carbon capacity of the forest
+
+We can actually re-use our model - if we assume forest growth follows a logistic growth curve (e.g exponential growth towards a carrying capacity)
+
+Let's consider harvesting as **exogenous** first - simply change the starting condition
+
+## Exogeneous model {.scrollable}
+
+```{r forest, echo=TRUE}
+source(here("R/dpopgrowth.R"))
+
+dpopgrowth
+# set parameters
+forestparms <- list(K = 100, r = 0.2)
+
+# create a time sequence
+tm <- seq(from = 1, to = 100)
+
+# start a small forest
+postfire_initial_carbon <- 2
+
+# watch it grow
+forest <- ode(y = postfire_initial_carbon, times = tm, dpopgrowth, parms = forestparms)
+```
+
+## Exogeneous model - plot {.scrollable}
+
+```{r forestplot, echo=TRUE}
+colnames(forest) <- c("time", "carbon")
+ggplot(as.data.frame(forest), aes(time, carbon)) +
+  geom_line()
+```
+
+# Endogenous Example - Regular Harvest {.scrollable}
+
+Lets consider a regular harvesting of the forest -annual proportional harvest
+
+$$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-harv*biomass$$
+
+How would you change the differential equation to implement this - try it!
+
+-   modify *dpopgrowth*
+
+-   rerun starting with mature conditions (30kgC)
+
+-   harvest 10% of the forest every year
+
+-   run the model for 500 years
+
+-   try changing the harvesting rate to see what happens
+
+## My answer {.scrollable .nostretch}
+
+We can include harvesting in our forest with a new parameter **harv** (proportional harvesting rate))
+
+I also changed the variable names to be more meaningful
+
+```{r harvest, echo=TRUE}
+# fixed amount per year
+source(here("R/dharvest.R"))
+dharvest
+
+# try it out
+tm <- seq(from = 1, to = 500)
+Cinitial <- 30
+gps <- list(harv = 0.1, K = 100, r = 0.2)
+res <- ode(Cinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point()
+```
+
+## What does this look like {.scrollable}
+
+```{r harvestplot}
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point()
+```
+
+## How does harvesting rate effect carbon {.scrollable}
+
+Compute trajectories of forest biomass (or carbon) over time - given different harvesting rates
+
+-   create a vector of different harvesting rates that we want to try
+-   write a wrapper function to run our model and extract trajectories
+-   run the wrapper function for our harvesting rates
+-   graph
+
+## My code {.scrollable}
+
+```{r harvest2, echo=TRUE}
+# what if we harvest a a much greater rates
+# lets vary the harvest rates from 0.0 to 0.4
+harvestr <- seq(from = 0.0, to = 0.4, by = 0.025)
+# save all of the trajectories
+# use a wrapper function to just return the carbon trajectories from ODE output
+getcarbon <- function(Cinitial, tm, harv, K, r, hfunc) {
+  # create parameter list for ODE
+  gps <- list(harv = harv, K = K, r = r)
+   # run ode
+  res <- ode(Cinitial, tm, hfunc, gps)
+ # clean up output
+  colnames(res) <- c("time", "carbon")
+   res <- as.data.frame(res)
+  # return just the carbon trajectory 
+  return(carbon = res$carbon)
+
+
+}
+
+# apply this function to all harvest values
+res <- harvestr %>% map_dfc(~ getcarbon(Cinitial = Cinitial, tm = tm, K = 100, r = 0.2, hfun = dharvest, harv = .x))
+# rows are time, columns are carbon for each harvest scenario
+colnames(res) <- harvestr
+# add names based on harvest
+res <- as.data.frame(res)
+# add time
+
+res$time <- tm
+
+```
+
+## Plot the results {.scrollable}
+
+-   Notice that stable forest carbon changes with harvest rates
+-   Some forests are not stable - (or forest size goes to zero)
+
+```{r harvest2plot, echo=TRUE}
+# put in to a form where we can plot
+
+	
+resl <- res %>% pivot_longer(names_to = "harvestr", values_to = "carbon", cols = -time)
+# graph
+
+ggplot(resl, aes(time, carbon, col = harvestr)) +
+  geom_line()
+
+
+# notice that stable forest value changes with harvest rates
+
+# notes that some forests are not stable - (or forest size goes to zero)
+
+# see this at the beginning - plot the first 10 years
+ggplot(subset(resl, time < 10), aes(time, carbon, col = harvestr)) +
+  geom_line()
+```
+
+## Stability {.scrollable}
+
+Stability analysis investigates how the system state changes, particularly focusing on where the system state 'ends up' over time and what happens when there are small perturbations to the system state
+
+Other examples?
+
+How would you define it?
+
+## A broader measure of stability {.scrollable}
+
+-   persistence
+
+-   cycling doesn't necessarily mean unstable in an ecological sense
+
+-   define stability based on whether or not structure or function stays within expected ranges after a "press" or "pulse" disturbance
+
+-   can define metrics, similar to what we did for estimating performance or sensitivity
+
+-   multiple metrics can be useful
+
+## Examples? {.scrollable}
+
+Ecological systems?
+
+Human systems?
+
+EJ?
+
+## Stability analysis for simple differential equations {.scrollable}
+
+A mathematical approach..
+
+We can look at how the derivative (rate of change) \* under different system states to get a picture of when our system will be stable \* (e.g where small perturbations just bring the system back to a relatively constant state)
+
+One way we can do this WITHOUT solving the differential equation is to look at the derivatives at different values (system states)
+
+-   When the derivative is 0 the system is stable
+
+-   Positive derivatives are growth
+
+-   Negative are decline
+
+We can use derivatives to see whether and when stability will happen
+
+## Harvest as an example {.scrollable}
+
+graph the derivative (how the forest carbon is changing) for different forest carbons (stock/state)
+
+Notice where derivatives are
+
+-   0
+
+-   positive (growing)
+
+-   negative (declining)
+
+Recall these are all for a proportional harvest rate of 4% per year and a growth rate of 0.05, etc
+
+```{r simpleapp}
+source(here("R/dharvest.R"))
+tm <- seq(from = 1, to = 100)
+gps <- list(harv = 0.04, K = 1000, r = 0.05)
+
+# create a vector of current values of carbon
+Ccurr <- data.frame(Ccurr = seq(from = 1, to = 300, by = 5))
+Ccurr$derv <- unlist(Ccurr$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+```
+
+## Plot the derivative for difference "starting points" (forest carbon
+
+)
+
+```{r simpleapp2}
+ggplot(Ccurr, aes(Ccurr, derv)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red") +
+  labs(y = "Derivative\n (Rate of change of forest carbon) \n(kg/C/year)", x = "Current Forest Carbon Stock (kgC)")
+```
+
+## what do you learn from this? {.scrollable}
+
+-   Is there a way to get a stable forest, given our harvest rate and growth rate?
+
+-   what size of forest would you need to *start* from
+
+-   try it
+
+```{r try3}
+# rerun our model with new initial condition that we take from the plot
+tm <- seq(from = 1, to = 100)
+gps <- list(harv = 0.04, K = 1000, r = 0.05)
+
+Cinitial <- 300
+res <- ode(Cinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+
+# look at the results
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Proportional Harvest of 4%year\n Starting conditions 300kgC")
+```
+
+## Using derivatives to algerbraically find stability {.scrollable}
+
+We can more formally find stability by finding the system state when the derivative is zero
+
+$$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-harv*biomass$$
+
+$$  0 = r*biomass*(1-\frac{biomass}{K})-harv*biomass $$
+
+$$   biomass = K*\frac{r-h}{r} $$
+
+$$ biomass = 1000 * (0.05-0.04)/0.05 = 200 $$
+
+try it
+
+## Parameter and Initial Conditions Interactions {.scrollable}
+
+Stability also reflects other parameters -such as harvest rate
+
+we can also experiment with how stable harvest might change with harvest rate
+
+try repeating above with lower and higher harvest rates
+
+```{r stability2}
+source(here("R/dharvest.R"))
+dharvest
+
+# given some forest characteristics - lets look at derivatives under different harvest rates
+lowHrate <- 0.015
+gps <- list(harv = lowHrate, K = 100, r = 0.05)
+
+# look at the derivative over a range of forest sizes
+
+findstable <- data.frame(Ccurr = seq(from = 1, to = 100, by = 5))
+# notice use of Time=NULL, and map to compute derivative
+# for different values of forest biomass
+findstable$dervHlow <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+ggplot(findstable, aes(Ccurr, dervHlow)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red") +
+  labs(y = "Derivative\n (Rate of change of forest carbon) (kg/C/year)", x = "Current Forest Carbon Stock (kgC)")
+
+# look at a different harvest rate
+midHrate <- 0.02
+gps <- list(harv = midHrate, K = 100, r = 0.05)
+findstable$dervHmid <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+# try high rate
+highHrate <- 0.05
+gps <- list(harv = highHrate, K = 100, r = 0.05)
+findstable$dervHhigh <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+
+# plot them all together
+tmp <- gather(findstable, key = "HarvestRate", value = "value", -Ccurr)
+ggplot(tmp, aes(Ccurr, value, color = HarvestRate)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "black") +
+  labs(x = "Forest Biomass (kgC)", y = "Forest Growth Rate (kgC/year)")
+
+# notice how with higher harvest rates the stable population will be lower
+```
+
+## Stability in changing systems - just looking at dervatives {.scrollable}
+
+Knowing the stability can help you understand the dynamics of the system
+
+If we start with a Forest Carbon of 50 and low harvest rate what will happen
+
+If we start with a Forest Carbon of 50 and a high harvest rate what will happen
+
+Try it to find out if you are right
+
+```{r  check}
+tm <- seq(from = 1, to = 500)
+gps <- list(harv = lowHrate, K = 100, r = 0.05)
+Pinitial <- 50
+res <- ode(Pinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "low harvest rate")
+
+
+
+
+gps <- list(harv = highHrate, K = 100, r = 0.05)
+Pinitial <- 50
+res <- ode(Pinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "High Harvest Rate")
+```
+
+## Parameter Interactions {.scrollable}
+
+How do different harvest rates interact with different growth rates and carrying capacity?
+
+Common "type" of question - how does disturbance interact with the properties (parameters) of the system?
+
+Explore on your own
+
+Try different combination of growth, carrying capacity and harvest rates...
+
+-   Notice how carbon growth changes...
+-   What does stability mean -
+-   Can you find parameter sets that lead to a stable non-zero forest
+
+
+## Sensitivity Analysis (optional: practice for Assignment 6) {.scrollable}
+
+We could do some sensitivity analysis to see how harvest rate, and growth rate interact
+
+Sensitivity of what? What do we care about?
+
+-   where forest ends up after 10 years and 50 years (short and long planning horizons)
+
+
+## Workflow for Sensitivity Analysis {.scrollable}
+
+1)  implement (or identify pre-existing) dynamic model
+
+2)  obtain samples of parameter sets (from Sobol)
+
+3)  build a function that will extract the information (metrics) you want from your dynamic model (output of the ode)
+
+4)  create a data structure to store the metrics for each parameter set - in my example I call it metrics (but could be anything)
+
+5)  decide on initial conditions and time period over which you will run the model
+
+6)  run ODE for each parameter sets to fill in this metrics data structure
+
+    -   its usually helpful to create a wrapper function
+        -   runs ODE
+        -   extracts metrics
+    -   run wrapper function for each parameter sets
+
+7)  send the metrics back to the sensitivity analysis object (from Sobol)
+
+8)  plot and analyze results
+
+## Code {.scrollable}
+
+Metric functions -  where forest ends up after 10 years and 50 years (short and long planning horizons)
+
+```{r harvestsend, echo=TRUE}
+# fixed amount per year
+source(here("R/dharvest.R"))
+
+# compute our two metrics of interest - harvest after 10 and 50 years
+# make it general in case we want to use other times
+compute_short_long_C <- function(carbontime, short = 10, long = 50) {
+  Cshort <- carbontime %>%
+    subset(time == short) %>%
+    select(C)
+  Clong <- carbontime %>%
+    subset(time == long) %>%
+    select(C)
+  # use as numeric to clean up
+  return(list(Cshort = as.numeric(Cshort), Clong = as.numeric(Clong)))
+}
+
+# now lets get our sample parameters
+# lets assume a uniform distribution of harvest rates
+# and of normal growth rates
+np <- 200
+
+r <- rnorm(mean = 0.3, sd = 0.05, n = np)
+harv <- runif(min = 0.0, max = 0.4, n = np)
+K <-runif(min = 50, max = 150, n = np)
+  X1 <- cbind.data.frame(r = r, harv = harv, K=K)
+
+# repeat to get our second set of samples
+r <- rnorm(mean = 0.3, sd = 0.05, n = np)
+harv <- runif(min = 0.0, max = 0.4, n = np)
+K <-runif(min = 50, max = 150, n = np)
+X2 <- cbind.data.frame(r = r, harv = harv, K=K)
+
+# create our sobel object and get sets of parameters for running the model
+
+sens_forest <- sobolSalt(model = NULL, X1, X2, nboot = 300)
+colnames(sens_forest$X) <- c("r", "harv", "K")
+
+head(sens_forest$X)
+
+# do a quick test
+# try it out
+tm <- seq(from = 1, to = 50)
+Cinitial <- 30
+parms <- list(r = sens_forest$X[1, 1], harv = sens_forest$X[1, 2], K = sens_forest$X[1, 3])
+
+res <- ode(y = Cinitial, times = tm, func = dharvest, parms = parms)
+res <- as.data.frame(res)
+colnames(res) <- c("time", "C")
+
+compute_short_long_C(res)
+```
+
+## Build our wrapper function and run for all the parameter sets {.scrollable}
+
+```{r, wrapper, echo=TRUE}
+# use a wrapper function to just return the carbon trajectories
+p_wrapper <- function(r, harv, K, Cinitial, simtimes, odefunc, metricfunc) {
+  parms <- list(r = r, K = K, harv = harv)
+  result <- ode(y = Cinitial, times = simtimes, func = odefunc, parms = parms)
+  result <- as.data.frame(result)
+  colnames(result) <- c("time", "C")
+  # get metrics
+  metrics <- metricfunc(result)
+  return(metrics)
+}
+
+
+# try it out
+tm <- seq(from = 1, to = 50)
+Cinitial <- 30
+
+
+allresults <- as.data.frame(sens_forest$X) %>% pmap(p_wrapper, Cinitial = Cinitial, simtimes = tm, odefunc = dharvest, metricfunc = compute_short_long_C)
+
+# extract out results from pmap into a data frame
+allres <- allresults %>% map_dfr(`[`, c("Cshort", "Clong"))
+# clean up the column names
+allres <- as.data.frame(allres)
+
+head(allres)
+```
+
+## Graph the results {.scrollable}
+
+```{r, wrapperplot }
+tmp <- allres %>% gather(key = "metric", value = "value")
+ggplot(tmp, aes(metric, value, col = metric)) +
+  geom_boxplot()
+```
+
+## Explore more {.scrollable}
+
+-   graph response by parameter
+-   sobol indices
+
+notice how we can see the impact of harvesting - and how growth rates reduce the sustainable harvest
+
+Try it
+
+## Compute Sobol Indices {.scrollable}
+
+```{r sobol2, echo=TRUE}
+# sobol indices
+sens_forest_C50 <- sensitivity::tell(sens_forest, allres$Clong)
+rownames(sens_forest_C50$T) <- c("r", "harv", "K")
+sens_forest_C50$T
+rownames(sens_forest_C50$S) <- c("r", "harv","K")
+sens_forest_C50$S
+```
+
+## Graph impact of harvest rate on growth accounting for uncertainty {.scrollable .nostretch}
+
+Use parameter that has the most impact on the output to color the points
+
+```{r graphs, echo=TRUE}
+# link with parameters to see how parameters impact results
+# report harvest as a percent for easy of interpretation
+allresp <- cbind.data.frame(sens_forest$X, allres)
+ggplot(allresp, aes(harv * 100, Clong, col = K)) +
+  geom_point() +
+  labs(y = "Forest Carbon After 50 years", x = "Harvest Rate (% of current biomass)", col = "Carrying Capacity")
+
+```
+
+## Adding complexity {.scrollable}
+
+what if we wanted to make this model more complex and realistic?
+
+*Differential Equations describe/codify our conceptual model of how the world works*
+
+what would the model look like if we wanted to include the fact that harvest rates are lower for small trees?
+
+what would the model look like it we wanted to account for the impact of precipitation on growth rates?
+
+## Examples {.scrollable}
+
+Reading differential equations to learn about the model
+
+$$
+\begin{aligned}
+\frac{\partial C}{\partial t} 
+  &= P_{\text{adjustment}} \, r \, \text{biomass}
+     \left(1 - \frac{\text{biomass}}{K}\right) \\
+  &\quad - \text{harv} \cdot 
+     \text{harv}_{\text{adjustment}} \cdot \text{biomass}
+\end{aligned}
+$$
+
+## Harvest Adjustment
+
+$$ harv_{adjustment} = \frac{biomass}{biomass+biomass_{H50}} $$ $biomass_{H50}$ is the biomass at which harvest is reduced by 50%
+
+harvest rate is less for young small trees
+
+lets say that harvest is reduced by 50% when biomass is 20 kgC
+
+# Curve {.scrollable}
+
+```{r, harvadjust, echo=TRUE}
+
+biomass = seq(from=0, to=1000, by=1)
+biomass_H50 = 20
+harvadjust = biomass/(biomass+biomass_H50)
+tmp = data.frame(biomass, harvadjust)
+ggplot(tmp, aes(biomass, harvadjust)) +
+  geom_point() +
+  labs(x = "Forest Biomass (kgC)", y = "Harvest Adjustment Factor") +
+  geom_vline(xintercept = biomass_H50, col = "red") 
+
+```
+
+## What about precipitation {.scrollable}
+
+$$ P_{adjustment} = \exp{\frac{(Precip-P_{optimal})^2}{\sigma_{p}^2}} $$
+
+$P_{optimal}$ is precipitation for optimal growth
+
+$\sigma_p$ is a parameter that controls how quickly growth declines as precipitation moves away from optimal
+
+## Curve {.scrollable}
+
+```{r, precipjust, echo=TRUE}
+
+precip = seq(from=0, to=2000, by=10)
+P_optimal = 1000
+sigma_p = 300
+P_adjustment = exp(-((precip-P_optimal)^2/sigma_p^2))
+tmp = data.frame(precip, P_adjustment)
+
+ggplot(tmp, aes(precip, P_adjustment)) +
+  geom_point() +
+  labs(x = "Precipitation (mm/year)", y = "Precipitation Adjustment") +
+  geom_vline(xintercept = P_optimal, col = "red")
+```
+
+## Putting it all together {.scrollable}
+
+$$
+\begin{aligned}
+\frac{\partial C}{\partial t} 
+  &= P_{\text{adjustment}} \, r \, \text{biomass}
+     \left(1 - \frac{\text{biomass}}{K}\right) \\
+  &\quad - \text{harv} \cdot 
+     \text{harv}_{\text{adjustment}} \cdot \text{biomass}
+\end{aligned}
+$$ $$ P_{adjustment} = \exp{\frac{(Precip-P_{optimal})^2}{\sigma_{p}^2}} $$ $$ harv_{adjustment} = \frac{biomass}{biomass+biomass_{H50}} $$
+
+Parameters are:
+
+-   $r$ - growth rate
+-   $K$ - carrying capacity
+-   $harv$ - harvest rate
+-   $biomass_{H50}$ - biomass at which harvest is reduced by
+-   $P_{optimal}$ - precipitation for optimal growth
+-   $\sigma_p$ - parameter that controls how quickly growth declines as precipitation moves away from
+
+## Fixed Harvest {.scrollable}
+
+What if you wanted to take the same amount of carbon each year - what would the model look like?
+
+## Fixed Harvest Example {.scrollable}
+
+```{r fixed, echo=TRUE}
+source(here("R/dharvestfixed.R"))
+
+dharvestfixed
+
+# try it out with different initial conditions to watch how the system moves to a stable state
+tm <- seq(from = 1, to = 100)
+Cinitial <- 30
+gps <- list(harv = 2, K = 1000, r = 0.05, mincarbon = 20)
+
+res <- ode(Cinitial, tm, dharvestfixed, gps)
+
+colnames(res) <- c("time", "carbon")
+head(res)
+tail(res)
+
+# notice how it fails after a certain length of time
+# try another method
+res <- ode(Cinitial, tm, dharvestfixed, gps, method = "euler")
+colnames(res) <- c("time", "carbon")
+head(res)
+tail(res)
+```
+
+## Plot the results {.scrollable}
+
+```{r fixedplotting, echo=TRUE}
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Fixed Harvest of 2kg/year\n Starting conditions 30kgC")
+
+
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_line() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Fixed Harvest of 2kg/year\n Starting conditions 30kgC")
+
+# why this pattern
+```
+
+Think about what you would need to do to make this realistic
+
+
+## Baseline: fixed harvest with constant growth {.scrollable .nostretch}
+
+Same parameters we will use for the Brazil case study, but growth does not depend on precipitation
+
+```{r fixedbaseline, echo=TRUE}
+source(here("R/dharvestfixed.R"))
+
+dharvestfixed
+
+# try it out with different initial conditions to watch how the system moves to a stable state
+tm <- seq(from = 1, to = 100)
+Cinitial <- 1
+gps <- list(harv = 10, K = 1000, r = 0.15, mincarbon = 20)
+res <- ode(Cinitial, tm, dharvestfixed, gps, method = "euler")
+colnames(res) <- c("time", "carbon")
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_line() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Fixed Harvest of 10 kgC/year\n Starting conditions 1 kgC")
+
+# why this pattern
+```
+
+# Adding time-varying inputs to an ODE
+
+Requires time varying input \* no problem \* make use of *Time* in differential equation function used by ODE
+
+# Case study - semi-arid tropical forest n N-E Brazil
+
+-   Tropical forest in brazil
+-   Fuel wood and charcoal harvesting is widespread
+
+I downloaded precipitation data from CHIRPS (Climate Hazards Group InfraRed Precipitation with Station data) - uses a combination of satellite, gauge and model data to estimate precipitation
+
+But to save time - we will just upload saved data set
+
+There are only 20 years - and we want to think about long term growth so we will repeat the data to make a longer time series
+
+```{r, varyprecip}
+
+  
+source(here("R/dharvestvary.R"))
+
+dharvestvary
+
+# read precipitation data
+CaatPcp <- readRDS(here("Data/CaatPcp.RDS"))
+
+nyear = length(CaatPcp$annual_ppt_mm)
+nyear
+
+ # repeat to get 100 years
+precip = rep_len(CaatPcp$annual_ppt_mm,100) 
+
+# try it out with different initial conditions to watch how the system moves to a stable state
+tm <- seq(from = 1, to = 100)
+Cinitial <- 1
+gps <- list(harv = 10, K = 1000, r = 0.15, mincarbon = 20, precip=precip, precip_opt=400, safety_margin=0.8)
+
+
+res_alt <- ode(Cinitial, tm, dharvestvary, gps, method = "euler")
+
+colnames(res_alt) <- c("time", "carbon")
+head(res_alt)
+tail(res_alt)
+
+```
+
+## Plot the results {.scrollable}
+
+```{r compareplot, echo=TRUE}
+
+
+ggplot(as.data.frame(res_alt), aes(time, carbon)) +
+  geom_line() + geom_line(data=as.data.frame(res), aes(time,carbon), col="red") +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Fixed harvest of 10 kgC/year: black = growth varies with precipitation, red = constant growth")
+
+# why this pattern
+```
+
+## Optional: build the same analysis with an AI assistant {.scrollable}
+
+Use the workflow from Lecture 8 (AI for sensitivity analysis): *you* decide the metrics, parameter ranges and checks - the assistant fills in syntax
+
+-   metrics: average biomass in the last 5 years, and number of years below the minimum carbon
+-   check each step (test the metric function and the wrapper on one parameter set) before running everything
+
+## Outline as comments (give this to the assistant) {.scrollable}
+
+```{r stableforestoutline}
+source(here("R/dharvestvary.R"))
+dharvestvary
+# Create a function to compute average biomass in the last 5 years and number of year where forest is below minimum carbon from a time series
+
+# create our two samples X1 and X2 to feed to sobol
+# create sobol sensitivity object
+# create the a wrapper function 
+# test wrapper function
+
+# run the wrapper function for each parameter set using pmap
+# plot results Average Biomass as histogram
+# create sobol sensitivity object using  average biomass output
+# priint first order and total order sensitivity indices for average biomass
+# plot average biomass against harvest rate with growth rate as color 
+```
+
+## Example code that works {.scrollable}
+
+```{r stableforest}
+source(here("R/dharvestvary.R"))
+dharvestvary
+
+
+# Create a function to compute average biomass in the last 5 years and number of year where forest is below minimum carbon from a time series
+compute_metrics <- function(time, biomass, mincarbon) {
+  last_5_years <- tail(biomass, 5)
+  avg_biomass <- mean(last_5_years)
+  years_below_min <- sum(biomass < mincarbon)
+  return(c(avg_biomass = avg_biomass, years_below_min = years_below_min))
+}
+
+# test using our results from above
+  metrics <- compute_metrics(res[, "time"], res[, "carbon"], gps$mincarbon)
+  print(metrics)
+
+
+# create our two samples X1 and X2 to feed to sobol
+set.seed(123)
+n <- 1000
+X1 <- data.frame(
+  harv = runif(n, 0, 200),
+  K = runif(n, 4000, 5000),
+  r = runif(n, 0.10, 0.30),
+  mincarbon = runif(n, 100, 200),
+  precip_opt = runif(n, 200, 225),
+  
+  safety_margin = runif(n, 0, 1)
+)
+
+X2 <- data.frame(
+    harv = runif(n, 0, 200),
+  K = runif(n, 4000, 5000),
+  r = runif(n, 0.0, 0.30),
+  mincarbon = runif(n, 100, 200),
+  precip_opt = runif(n, 200, 225),
+  
+  safety_margin = runif(n, 0, 1)
+)
+
+# create sobol sensitivity object
+sens_harvest <- sobolSalt(model = NULL, X1, X2, nboot = 300)
+
+colnames(sens_harvest$X) <- c("harv", "K", "r", "mincarbon", "precip_opt", "safety_margin")
+
+ precip = runif(n=length(tm), min=50, max=500)
+
+# create the a wrapper function 
+wrapper_function <- function(parms, precip) {
+  tm <- seq(from = 1, to = 100)
+  Cinitial <- 30
+  parms = as.list(parms)
+  names(parms) = c("harv", "K", "r", "mincarbon", "precip_opt", "safety_margin")
+  parms$precip <- precip
+  
+  res <- ode(Cinitial, tm, dharvestvary, parms, method = "euler")
+  colnames(res) <- c("time", "carbon")
+  metrics <- compute_metrics(res[, "time"], res[, "carbon"], parms$mincarbon)
+  return(metrics)
+}
+
+# test wrapper function
+wrapper_function(as.list(sens_harvest$X[1, ]), precip)
+
+# run the wrapper function for each parameter set using pmap
+library(purrr)
+results <- pmap(as.data.frame(sens_harvest$X), ~ wrapper_function(c(...), precip))
+results_df <- as.data.frame(do.call(rbind, results))
+colnames(results_df) <- c("avg_biomass", "years_below_min")
+
+# plot results
+# Average Biomass
+ggplot(as.data.frame(results_df), aes(x = avg_biomass)) +
+  geom_histogram(bins = 30, fill = "blue", color = "black") +
+  labs(title = "Distribution of Average Biomass",
+       x = "Average Biomass (kgC)",
+       y = "Frequency")
+
+# Years Below Minimum Carbon
+ggplot(as.data.frame(results_df), aes(x = years_below_min)) +
+  geom_histogram(bins = 30, fill = "red", color = "black") +
+  labs(title = "Distribution of Years Below Minimum Carbon",
+       x = "Years Below Minimum Carbon",
+       y = "Frequency")
+
+# create data frame with parameters and output metrics
+harv_results = cbind.data.frame(sens_harvest$X, results_df)
+
+
+# compute sobol sensitivity for average biomass
+sens_harvest_avgbiomass = tell(sens_harvest, results_df$avg_biomass)
+# print first order and total order sensitivity indices for average biomass
+rownames(sens_harvest_avgbiomass$S) = colnames(sens_harvest$X)
+sens_harvest_avgbiomass$S
+rownames(sens_harvest_avgbiomass$T) = colnames(sens_harvest$X)
+sens_harvest_avgbiomass$T
+
+# plot average biomass against harvest rate with growth rate as color
+ggplot(harv_results, aes(x = harv, y = avg_biomass, color = r)) +
+  geom_point() +
+  labs(title = "Average Biomass vs Harvest Rate",
+       x = "Harvest Rate (kgC/year)",
+       y = "Average Biomass (kgC)",
+       color = "Growth Rate (r)") +
+  theme_minimal()
+
+# plot average biomass against growth rate with harvest as color
+ggplot(harv_results, aes(x = r, y = avg_biomass, color = harv)) +
+  geom_point() +
+  labs(title = "Average Biomass vs Growth Rate",
+       x = "Growth Rate (r)",
+       y = "Average Biomass (kgC)",
+       color = "Harvest Rate (kgC/year)") +
+  theme_minimal()
+
+
+# compute sobobl sensitivity for years below minimum carbon
+sens_harvest_yearsbelowmin = tell(sens_harvest, results_df$years_below_min)
+# print first order and total order sensitivity indices for years below minimum carbon
+rownames(sens_harvest_yearsbelowmin$S) = colnames(sens_harvest$X)
+sens_harvest_yearsbelowmin$S
+rownames(sens_harvest_yearsbelowmin$T) = colnames(sens_harvest$X)
+sens_harvest_yearsbelowmin$T
+
+
+```
+
+## What we've learned {.scrollable}
+
+For understanding, estimating, communicating how a system responds to change, dynamic models are a powerful tool - they can be used to predict how something we care about will change over space and/or time (*system evolution*)
+
+-   things that evolve over time/space are often represented as differential equations
+
+    -   the differential equation describes the "theory" of how the system evolves
+
+-   even complex differential equations can be put into models through numerical intergration
+
+-   they can be used to do sensitivity analysis of output
+
+    -   output response to variation in inputs/parameters
+    -   quantifying how summary measures respond to variation in inputs/parameters
+    -   they can be used to explore how disturbance (or intervention) interacts with the properties of the system
+
+## Extra Credit Assignment {.scrollable}
+
+1.  Add a harvesting to your forest growth model from the previous assignment You can be as simple or complex as you want (e.g you could repeat what I did above by making harvesting proportional to biomass)
+
+2.  Perform some sensitivity analysis to assess how harvesting parameters interact with forest growth parameters to influence forest carbon at the end of the simulation time period (you can choose how long this is)
+
+3.  Write 2-3 sentences to comment on what you might learn from your sensitivity analysis

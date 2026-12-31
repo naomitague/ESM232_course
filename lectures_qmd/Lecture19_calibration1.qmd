@@ -68,7 +68,7 @@ Why?
 
 What we've already been doing in sensitivity analysis
 
-- Generate parameter sets (e.g., LHS, sobol)
+- Generate parameter sets (e.g., Sobol)
 - Compute metrics for each results (metrics function)
 - Use sensitivity metrics to find which parameters contribute most to output variation
 
@@ -260,7 +260,7 @@ cor(w8_wy$model, w8_wy$obs)
 
 ## Calibration and Optimization
 
-1.  Generate parameter sets (e.g., LHS, sobol)
+1.  Generate parameter sets (e.g., Sobol)
 2.  Compute metrics for each results (metrics function)
 3.  Calibration - Pick the "best" parameter set - Or pick only parameter sets that perform well
 

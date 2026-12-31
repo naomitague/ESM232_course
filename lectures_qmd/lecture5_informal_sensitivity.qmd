@@ -106,7 +106,10 @@ WHY: If you want the one number that is the "best guess" given uncertainty
 # now we could plot
 ggplot(site2df, aes(year, elect, group = year)) +
   geom_boxplot() +
-  labs(y = "Electricity generated in kWhr")
+  scale_x_continuous(breaks = unique(site2df$year)) +
+  labs(y = "Electricity generated in kWhr") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+
 ```
 
 ## Add an average or median line
@@ -128,7 +131,9 @@ site2_average <- site2df %>%
 # now add this to the plot - note that we remove the grouping by using group=1
 ggplot(site2df, aes(year, elect, group = year)) +
   geom_boxplot() +
+  scale_x_continuous(breaks = unique(site2df$year)) +
   labs(y = "Electricity generated in kWhr") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   geom_line(
     data = site2_average,
     aes(year, elect, group = 1),

@@ -1,0 +1,481 @@
+---
+title: "Formal Sensitivity Analysis"
+format: revealjs
+theme: solarized
+resources: ["img/"]
+css: ["slides.css"]
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(sensitivity)
+library(tidyverse)
+library(purrr)
+library(here)
+
+# so that slides look the same each time we render
+set.seed(1)
+```
+
+## Formal Sensitivity Analysis {.scrollable}
+
+Many approaches (entire text books)
+
+Two main classes
+
+- global simultaneous: vary all parameters over possible ranges
+
+- local parameter specific: hold all other parameters constant and then vary one
+
+Challenge is sampling parameter uncertainty space and balancing this against computational limits
+
+Optimization - special type of sensitivity analysis
+
+## Steps in Sensitivity Analysis {.scrollable}
+
+1.  Define the range or distribution (pdf) of input parameters (e.g. normal with its mean and standard deviation)
+
+2.  Define the outputs to be considered (e.g. if you had streamflow are you looking at daily, max, min, annual?)
+
+3.  Sample the pdf of input parameters
+
+4.  Run the model for each sample - repeat many times
+
+5.  Graph the results
+
+6.  Quantify sensitivity
+
+For larger complex models - you may only be able to do this for some inputs/parameters
+
+## Step 1: What ranges should I vary my parameters over? {.scrollable}
+
+- range (min, max, middle values)
+
+- pdf (probability density function)
+
+- If parameters are physically based this can come from literature or measurement (e.g. range of snow albedos, range of hydraulic conductivity in a soil)
+
+- If parameters are estimated (e.g. a regression slope, coefficients from another model) then statistics such as confidence bounds can help you to define the ranges
+
+BUT will I get enough samples to "see" the sensitivity of my output to rarer parameters?
+
+## Example - Toy Erosion model {.scrollable}
+
+Erosion can be a threshold-driven process where runoff only occurs when rainfall intensity exceeds the soil infiltration capacity. Erosion then scales nonlinearly with runoff.
+
+- $I$ = rainfall intensity (mm/hr)
+- $f$ = soil infiltration capacity (mm/hr)
+
+$$
+\text{Erosion} =
+\begin{cases}
+0, & I \le f \\
+(I - f)^k, & I > f
+\end{cases}
+$$
+
+where $k$ controls how sharply erosion increases beyond the threshold
+
+## Erosion model as code {.scrollable}
+
+Let's assume $f$ is normally distributed with mean 5 mm/hr and sd 2 mm/hr
+
+Let's say we have a rainfall intensity of 2 mm/hr
+
+```{r erosion}
+# simple erosion model
+source(here("R/simple_erosion.R"))
+
+# first run with best guess of infiltration capacity
+simple_erosion(I = 2, f = 5)
+
+# try sampling across infiltration uncertainty
+f <- rnorm(10, mean = 5, sd = 2) # soil infiltration capacity (mm/hr)
+f
+
+# apply the erosion model
+estimate <- map_dbl(f, ~ simple_erosion(I = 2, f = .x))
+estimate
+
+# look at range of values
+summary(estimate)
+```
+
+## What about rarer infiltration values? {.scrollable}
+
+```{r erosionrare}
+# how likely is infiltration capacity below 1.5, and what happens there?
+pnorm(1.5, mean = 5, sd = 2)
+simple_erosion(I = 2, f = 1.5)
+
+# even rarer
+pnorm(0.5, mean = 5, sd = 2)
+simple_erosion(I = 2, f = 0.5)
+```
+
+Rare parameter values can give the biggest response - with only a few samples we can easily miss them
+
+## Sampling more than one parameter {.scrollable .nostretch}
+
+Usually we have several uncertain parameters - and we need to sample across *all* of their distributions at the same time
+
+::::: columns
+::: {.column width="50%"}
+![](img/LHC.png){fig-alt="Probability distributions for two parameters, X1 along the top and X2 along the side, each divided into intervals. Red dots in the plane mark combinations of X1 and X2 values." width="100%"}
+:::
+
+::: {.column width="50%"}
+- each red dot is one **parameter set**: a value of $X_1$ paired with a value of $X_2$ - and one model run
+- each distribution is divided into intervals of equal probability - so intervals are narrow where values are likely and wide in the tails
+- a good sample covers the full range of both parameters, including the tails
+:::
+:::::
+
+What happens to the number of runs you need with 3 parameters? 10?
+
+## Approaches to sampling parameter space {.scrollable}
+
+- Random - Monte Carlo
+
+- Morris Method
+
+- Sobol
+
+Difference is in how you sample parameter space
+
+Trade-offs between efficiency and likelihood of capturing responses from rarer parameters
+
+Approaches like Sobol also help you **quantify** sensitivity - that is what we will use in this course
+
+## Step 2: Sensitivity of what? {.scrollable}
+
+If your model is estimating a single value, you are done
+
+- long term mean almond yield anomaly
+- mean profit from solar
+
+But models are often estimating multiple values
+
+- streamflow for every day
+- almond yield anomaly for multiple years
+
+In that case to quantify sensitivity you need summary metrics
+
+- mean
+- max
+- min
+- variance
+
+Which one depends on what you care about - and the most important parameter can be different for different metrics
+
+## Step 5: Graph the results {.scrollable}
+
+How much does uncertainty in parameters matter for the output?
+
+- histogram or box plot of output
+
+- cumulative distribution of output
+
+  - high slope, many values in that range
+  - low slope, few values in that range
+  - constant slope, even distribution
+
+Which parameters matter - and over what part of their range?
+
+- scatterplots of output against parameter values
+
+## Step 6: Quantify sensitivity {.scrollable}
+
+Simplest idea: a regression slope or correlation between each parameter and the output
+
+- works well if the relationship is close to linear
+
+- can be misleading if the relationship is not linear (e.g. the erosion threshold) or goes up and then down
+
+- doesn't tell you about parameters **interacting** (the effect of one depends on the value of another)
+
+Alternative: ask how much of the **variance** in the output comes from each parameter
+
+- no need to assume a linear relationship
+
+- this is what Sobol does
+
+## Sobol {.scrollable}
+
+Sobol is a *variance-based* method
+
+Sobol quantifies sensitivity by breaking the variance of output into contributions by variation in parameters
+
+You give it samples of your parameters
+
+- we will sample from known distributions
+- but you could use actual measured samples!
+
+## Sobol Indices - Quantifying Sensitivity {.scrollable}
+
+[First order sensitivity or Main Effect]{style="color: green;"}
+
+- fraction of output variance associated with a parameter alone
+- sum to 1 if parameters don't interact, less than 1 if they do
+
+[Total Effect]{style="color: green;"}
+
+- variance associated with a parameter *and* its interactions with other parameters
+- sum can be more than 1 if parameters interact
+
+[Second Order Indices]{style="color: green;"}
+
+- less used, but quantify how pair-wise parameter interactions contribute to output variation
+
+Indices are *estimated* from your model runs - so the indices themselves have uncertainty bounds (and sums can be slightly off)
+
+## Sobol in R {.scrollable}
+
+- *sensitivity* package
+
+- Sobol Indices require estimation - and there are different methods to do that
+
+- The *sensitivity* package has several of those
+
+- today we will use *sobolSalt* - which uses a method by Saltelli (who has written extensively on sensitivity analysis)
+
+- R help pages for *sensitivity* provide many good references
+
+## Sobol - how to {.scrollable}
+
+1.  generate **two** samples of parameter sets by sampling from a-priori (expected) distributions
+2.  give both to *sobolSalt* - it returns a sensitivity analysis object with the parameter sets to run
+3.  run the model for those parameter sets
+4.  *tell* the sensitivity object about the results for each parameter set
+5.  look at the sensitivity indices
+
+Why two samples? Sobol creates new parameter sets by swapping one parameter at a time between them
+
+- if swapping only windspeed changes the output a lot, windspeed matters
+
+## Example Atmospheric Conductance {.scrollable}
+
+Often when we are estimating vegetation or crop water use we need to know the atmospheric conductance - which is essentially how easily water diffuses into the air and depends largely on windspeed (you get more evaporation in windier conditions)
+
+Atmospheric conductance is also influenced by the vegetation itself and the turbulence it creates
+
+I've provided a function to compute atmospheric conductance $C_{at}$ (how easily vapor diffuses from vegetation surfaces)
+
+**The function *Catm.R* is provided**
+
+## Atmospheric conductance (simple model) {.scrollable}
+
+So that you know what it does - here's some background on the function
+
+$$
+C_{at} = \frac{v_m}{6.25*{ln(\frac{z_m-z_d}{z_0})}^2}
+$$ $$
+z_d = k_d*h
+$$ $$
+z_0 = k_0*h
+$$
+
+$z_m$ is the height at which windspeed is measured - must be higher than the vegetation (cm), it is usually measured 200 cm above the vegetation
+
+$h$ is vegetation height (cm)
+
+$v$ is windspeed (cm/s)
+
+Typical values of $k_d$ and $k_0$ are 0.7 and 0.1 respectively (so use those as defaults)
+
+## Sensitivity Analysis Goal {.scrollable}
+
+For a given forest, perform a sensitivity analysis of model predictions of conductance. Consider the sensitivity to uncertainty in the following parameters and inputs
+
+- $h$ vegetation height: somewhere between 9.5 and 10.5 m (any value in that range is equally likely)
+
+- $v$ windspeed: normally distributed with a mean of 250 cm/s and a standard deviation of 30 cm/s
+
+- $k_d$ and $k_0$: normally distributed with a standard deviation of 10% of their default values
+
+## Quiz {.scrollable}
+
+Use intuition to guess which parameter has the highest **first-order sensitivity**?
+
+Varying: $h$, $v$, $k_d$, $k_0$
+
+$$
+C_{at} = \frac{v_m}{6.25\,[\ln((z_m-z_d)/z_0)]^2},
+\quad
+z_d = k_d h,\;
+z_0 = k_0 h
+$$
+
+- $k_0, k_d$: Normal, SD = 10% of mean
+- $v$: Normal ($\mu=250$, $\sigma=30$)
+- $h$: Uniform (9.5–10.5)
+
+## Generate parameter samples {.scrollable}
+
+Two sets of samples of all of the parameters
+
+```{r sobolsamples}
+source(here("R/Catm.R"))
+
+# number of samples
+np <- 1000
+
+# first sample
+k_o <- rnorm(mean = 0.1, sd = 0.1 * 0.1, n = np)
+k_d <- rnorm(mean = 0.7, sd = 0.7 * 0.1, n = np)
+v <- rnorm(mean = 250, sd = 30, n = np)
+height <- runif(min = 9.5, max = 10.5, n = np)
+
+X1 <- cbind.data.frame(k_o, k_d, v, height)
+
+# repeat sampling
+k_o <- rnorm(mean = 0.1, sd = 0.1 * 0.1, n = np)
+k_d <- rnorm(mean = 0.7, sd = 0.7 * 0.1, n = np)
+v <- rnorm(mean = 250, sd = 30, n = np)
+height <- runif(min = 9.5, max = 10.5, n = np)
+
+X2 <- cbind.data.frame(k_o, k_d, v, height)
+```
+
+## Look at the sample {.scrollable .nostretch}
+
+Same idea as the two distribution figure - each dot is one parameter set
+
+```{r sampleplot}
+ggplot(X1, aes(k_o, k_d)) +
+  geom_point(col = "red", alpha = 0.4) +
+  labs(x = "k_o parameter", y = "k_d parameter")
+```
+
+Are the tails covered? What would this look like with np = 10?
+
+## Create the Sobol object {.scrollable}
+
+```{r sobolpar}
+# there are different versions of sobol functions that have different approaches
+# for estimating indices, we use the one by Saltelli
+# nboot is used to estimate confidence intervals for the indices
+sens_Catm_Sobol <- sobolSalt(model = NULL, X1, X2, nboot = 100)
+
+# the parameter sets to run are in X
+# add the parameter names so that our model knows which is which
+parms <- as.data.frame(sens_Catm_Sobol$X)
+colnames(parms) <- colnames(X1)
+head(parms)
+
+# how many model runs is this?
+nrow(parms)
+```
+
+Number of runs is np \* (number of parameters + 2) - this is why we care about computational limits
+
+## Run the model and compute indices {.scrollable}
+
+```{r sobolrun}
+# run model for all parameter sets
+# pmap matches column names to the names of the function inputs
+res <- pmap_dbl(parms, Catm)
+
+# tell the sobol object about the results
+sens_Catm_Sobol <- sensitivity::tell(sens_Catm_Sobol, res)
+
+# useful to add names
+row.names(sens_Catm_Sobol$S) <- colnames(parms)
+row.names(sens_Catm_Sobol$T) <- colnames(parms)
+
+# main effect: variance from each parameter alone
+sens_Catm_Sobol$S
+
+# total effect: accounts for parameter interactions
+sens_Catm_Sobol$T
+```
+
+## Interpreting Sobol Indices {.scrollable}
+
+- pay attention to values of the indices and confidence intervals
+  - if 0 is within the confidence interval, we can't detect an influence of that parameter on the output
+  - small negative values are just estimation error - treat them as 0
+- substantial differences between total effect and first order indices suggest parameter interactions
+
+Was your quiz guess right?
+
+TIP: a useful plotting strategy is to plot model output against the parameter with the highest total effect and then use the parameter with second highest total effect for color
+
+## Plotting: uncertainty in the output {.scrollable}
+
+```{r sobolplotoutput}
+# combine parameter sets with output
+both <- cbind.data.frame(parms, gs = sens_Catm_Sobol$y)
+
+# look at overall conductance sensitivity to uncertainty
+ggplot(both, aes(x = gs)) +
+  geom_histogram(bins = 30) +
+  geom_vline(xintercept = mean(both$gs), col = "cyan") +
+  labs(x = "Conductance (mm/s)")
+
+# cumulative distribution
+ggplot(both, aes(x = gs)) +
+  stat_ecdf() +
+  labs(x = "Conductance (mm/s)", y = "Cumulative fraction of runs")
+```
+
+## Plotting: parameter-output relationships {.scrollable}
+
+```{r sobolplotparm}
+# response of conductance to the two most important parameters
+# most important on the x axis, second most important as color
+ggplot(both, aes(k_d, gs, col = k_o)) +
+  geom_point() +
+  labs(y = "Conductance (mm/s)", x = "k_d parameter")
+
+# swap them
+ggplot(both, aes(k_o, gs, col = k_d)) +
+  geom_point() +
+  labs(y = "Conductance (mm/s)", x = "k_o parameter")
+
+# compare with windspeed and height
+ggplot(both, aes(v, gs, col = height)) +
+  geom_point() +
+  labs(y = "Conductance (mm/s)", x = "Windspeed (cm/s)")
+```
+
+## Second order indices {.scrollable}
+
+Optional for this course
+
+If you want to also compute second order indices you need to use a different variation (scheme = "B")
+
+There are multiple implementations of Sobol in the *sensitivity* package, they can be more or less stable. I find *sobolSalt* works well
+
+```{r alternative}
+sens_Catm_Sobol2 <- sobolSalt(model = NULL, X1, X2, nboot = 100, scheme = "B")
+
+parms2 <- as.data.frame(sens_Catm_Sobol2$X)
+colnames(parms2) <- colnames(X1)
+res2 <- pmap_dbl(parms2, Catm)
+
+sens_Catm_Sobol2 <- sensitivity::tell(sens_Catm_Sobol2, res2)
+
+# second order: parameter interactions in controlling sensitivity
+# rows are pairs of parameters, in the same order as the columns of X1
+# interactions are small here
+sens_Catm_Sobol2$S2
+```
+
+## More Information on Sensitivity Analysis {.scrollable}
+
+[Applying Sensitivity Analysis in Biology](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2570191/)
+
+(compares several methods, including eFAST, another variance based sensitivity analysis like Sobol)
+
+Nice papers on sensitivity analysis for environmental modeling
+
+- Saltelli, Andrea, and Paola Annoni. "How to avoid a perfunctory sensitivity analysis." Environmental Modelling & Software 25, no. 12 (2010): 1508-1517
+
+- Tarantola, Stefano, Federico Ferretti, Samuele Lo Piano, Mariia Kozlova, Alessio Lachi, Rossana Rosati, Arnald Puy et al. "An annotated timeline of sensitivity analysis." Environmental Modelling & Software 174 (2024): 105977.
+
+## Assignment 5
+
+[Sobol Sensitivity Analysis](../assignments/Assignment5_sobol.qmd)

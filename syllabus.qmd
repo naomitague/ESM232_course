@@ -49,11 +49,13 @@ Class will include a mix of lectures and in class hands-on examples, using stude
 
 - I will assume that everyone has some basic R skills (from ESM 203, ESM 232, MEDS program courses or other courses), including how to use git, ggplot, and Quarto and build simple functions
 
+- I will teach using *Positron* , (MEDS students will be familiar with this interface); for those more familiar with *Rstudio* it is very similar - and you can open all of the course materials in *Rstudi*o and work in the platform if you prefer
+
 - Many classes will be working classes so bring laptop to class
 
 - All of the class material (example functions, data, and Quarto presentations from lectures) will be available on the course *github* site. I will update the repository before each class- so make sure you pull before class so you have access to all of the materials.
 
-- Here's the repo "<https://github.com/naomitague/EDS-230-ESM-232-W26.git>"
+- Here's the repo "[https://github.com/naomitague/EDS-230-ESM-232-W27.git](https://github.com/naomitague/EDS-230-ESM-232-W26.git){.uri}"
 
 - Remember that in *git* does not allow nested repositories - so *clone* the class site somewhere that it will not overlap with other repositories.
 
@@ -65,24 +67,25 @@ I recommend that you *fork* the repository so you can modify it and add to it; b
 
 - add upstream remote to original course repo
 
-# ChatGPT and other AI-tools
+This Friday's discussion is *open* , If you have questions about how to use *Git* for this, come to the discussion and Ojas will help
+
+# Attendance
+
+- You are expected to come to class - its part of the learning (pair-share)
+
+- We will regularly have in-class quizzes - These are not really "quizzes" where you answer is right or wrong. They are designed to help you think through the material and provide feedback to me as the instructor. For each quiz you will get full credit for attempting the question in class.
+
+- If you have to miss class, let Ojas and myself know by email
+
+#  Using AI-tools in this course
 
 There are pro's and con's to using AI-tools while you are learning environmental modeling (coding in general)
 
 We will discuss and make use of these tools later in the course (mid-way)
 
-Tools
-
-- Github Copilot (widely used by programmers)
-- ChatGPT
-
-(both built from CODEX by OpenAI)
-
-# Using AI-tools in this course
-
 - AI-tools great resources but effective use requires understanding how to ask good questions
 
-- Use this course to build that understanding, think about the meta concepts.
+- Use this course to build that understanding, think about the meta concepts (or the concepts that help you design model applications well)
 
 - Ask yourself - What are situations you might apply a technique/idea/concept;
 
@@ -92,12 +95,11 @@ Tools
 
   - **Always** -create the workplan and design each step yourself
   - How we will use AI - tools later in the course
-  - Supportive ways to use AI-tools
-    - use AI-tools to help find syntax
-    - Use AI-tools to explain other peoples code (including class examples)
-    - Use AI-tools to help interpret error messages
+    - use AI-tools to help find R syntax
+    - use AI-tools to repeat or adapt code for similar tasks
+    - use AI-tools for debugging / interpret error messages
 
-In this course, the use of generative AI tools (e.g., ChatGPT) or coding assistants (e.g., GitHub Copilot) is **allowed** under the following conditions:
+In this course, the use of generative AI tools (e.g., Claude) or coding assistants (e.g., GitHub Copilot) is **allowed** under the following conditions:
 
 - ✅ **Understand your work:** Ensure you fully understand every line of code you submit. Being able to explain your reasoning is a key part of skill development.
 
@@ -105,13 +107,9 @@ In this course, the use of generative AI tools (e.g., ChatGPT) or coding assista
 
 - ✅ **Be transparent:** [Reference](https://docs.google.com/document/d/1MnTA7eHHSY6sk2RVCsvgof6e2zBM99QiE8zaUjNgnnc/edit?usp=sharing) use of AI tools in your assignments. Guidance on how to write these disclosures will be given in class. 
 
-# Attendance
+# Tentative Schedule
 
-- You are expected to come to class - its part of the learning (pair-share)
-
-- We will regularly have in-class quizzes - These are not really "quizzes" where you answer is right or wrong. They are designed to help you think through the material and provide feedback to me as the instructor. For each quiz you will get full credit for attempting the question in class.
-
-- If you have to miss class, let Ojas and myself know by email
+here's the current schedule - however, sometimes we make changes as we go through the course to adapt to class needs...
 
 ```{r, sch}
 #| echo: false
@@ -131,22 +129,22 @@ Date = c("Jan 5","Jan 7","Jan 12","Jan 14","Jan 19","Jan 21","Jan 26","Jan 28","
 "Building Models",
 "Informal Sensitivity Analysis",
 "Multi-Component Models",
-"Multi-Component Models at Scale: RHESSys",
-"Formal Sensitivity Analysis (no discussion)",
-"Sensitivity Analysis Sobol",
+"Formal Sensitivity Analysis (Sobol)",
 "AI for Sensitivity Analysis",
 "Dynamic Models - Analytical Solutions",
 "Dynamic Models - ODE Solver",
 "Sensitivity with Dynamic Models",
-"Disturbance, Harvest and Stability",
+"Disturbance and Harvest (no discussion)",
+"Stability and Changing Systems",
 "2 Variable and Stability",
-"Guest Lecture",
-"What makes a good model",
+"Multi-Component Models at Scale: RHESSys",
+"What makes a good model (no discussion)",
 "Calibration and Uncertainty",
+"Guest Lecture",
 "Optimization",
 "Return to Big Picture"
 ),
-Discussion = c("","Free","","Informal Sen","","Building Blocks","","Free","","Sobol Sen","","Output Summary","","Free","","Two-var Stability","","Calibration","",""),
+Discussion = c("","Free","","Informal Sen","","Building Blocks","","Sobol Sen","","Output Summary","","Free","","Two-var Stability","","Free","","Calibration","",""),
 check.names = FALSE
 )
 
@@ -177,7 +175,7 @@ See Table Below
 | Feb 17 / 24      | Dynamic Model and Sensitivity     | 15          |
 | Feb 17 / March 9 | Final Assignment: Model Plan      | 15          |
 | Feb 24 / March 3 | Two-variable Dynamics             | 10          |
-| March 5 / 10     | Model Calibration and Uncertainty | 5           |
+| March 2 / 9      | Model Calibration and Uncertainty | 5           |
 | Throughout       | In-class Quizzes                  | 10          |
 |                  | **Total**                         | **100**     |
 
@@ -209,7 +207,7 @@ Assignments will be submitted on [Canvas](https://www.canvas.ucsb.edu/) *Canvas*
 
 # Coding Best Practices
 
-- clear, readible (well-documented) code
+- clear, readable (well-documented) code
 
 - informative variable and function names
 
@@ -217,4 +215,4 @@ Assignments will be submitted on [Canvas](https://www.canvas.ucsb.edu/) *Canvas*
 
 - R code commenting
 
-  - see "papers/comments-guildelines-EDS220.pdf", for recommended practices
+  - see "papers/comments-guidelines-EDS220.pdf", for recommended practices
