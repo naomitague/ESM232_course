@@ -28,24 +28,23 @@ Assignment 6) and the AI-assistant example (repeats Lecture 8's workflow).
 -->
 ```
 
-
 ## Ways to use dynamic models {.scrollable}
 
 Goal: To provide insight into environmental systems, and how they respond to intervention/disturbance/change
 
--   predict how something we care above will change over space and/or time (*system evolution*)
+- predict how something we care above will change over space and/or time (*system evolution*)
 
--   sensitivity analysis of output
+- sensitivity analysis of output
 
-    -   output response to variation in inputs/parameters
-    -   quantifying how summary measures respond to variation in inputs/parameters
+  - output response to variation in inputs/parameters
+  - quantifying how summary measures respond to variation in inputs/parameters
 
 ## Disturbance {.scrollable}
 
--   Sometimes we are interested in how dynamics of a system (through time or space) are influenced by a force of change
+- Sometimes we are interested in how dynamics of a system (through time or space) are influenced by a force of change
 
-    -   Press - continuous through time; slowly increasing or decreasing
-    -   Pulse - intervals/one-time - could be a shock to the system
+  - Press - continuous through time; slowly increasing or decreasing
+  - Pulse - intervals/one-time - could be a shock to the system
 
 Examples?
 
@@ -59,11 +58,11 @@ Disturbance is integrated into the model [**endogenous**]{style="color:orange"}
 
 [Exogenous or Endogenous implementation]{style="color:orange"}
 
--   do you care about feedbacks between the system state and disturbance frequency or severity
-    -   fire is a disturbance that influences vegetation; but vegetation influences likelihood of future fire (YES)
-    -   high intensity precipitation (flood events) might be a disturbance; but streamflow response probably doesn't impact likelihood of future high intensity precipitation (NO)
--   do you have a model of the disturbance
-    -   could you integrate this model into your existing dynamic model
+- do you care about feedbacks between the system state and disturbance frequency or severity
+  - fire is a disturbance that influences vegetation; but vegetation influences likelihood of future fire (YES)
+  - high intensity precipitation (flood events) might be a disturbance; but streamflow response probably doesn't impact likelihood of future high intensity precipitation (NO)
+- do you have a model of the disturbance
+  - could you integrate this model into your existing dynamic model
 
 ## Tradeoffs {.scrollable}
 
@@ -79,13 +78,13 @@ Some possible options
 
 3.  Disturbance is **exogenous** (outside of the model)
 
-    -   initial conditions (e.g. start with a small forest after harvest and model growth)
+    - initial conditions (e.g. start with a small forest after harvest and model growth)
 
 4.  Disturbance is integrated into the model **endogenous**
 
-    -   a fixed harvest every year
+    - a fixed harvest every year
 
-    -   proportional harvest (% of current stock)
+    - proportional harvest (% of current stock)
 
 We can build this on a forest growth model
 
@@ -93,8 +92,8 @@ We can build this on a forest growth model
 
 Modeling carbon growth in a forest
 
--   r is growth rate
--   K is maximum carbon capacity of the forest
+- r is growth rate
+- K is maximum carbon capacity of the forest
 
 We can actually re-use our model - if we assume forest growth follows a logistic growth curve (e.g exponential growth towards a carrying capacity)
 
@@ -135,15 +134,15 @@ $$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-harv*biomass
 
 How would you change the differential equation to implement this - try it!
 
--   modify *dpopgrowth*
+- modify *dpopgrowth*
 
--   rerun starting with mature conditions (30kgC)
+- rerun starting with mature conditions (30kgC)
 
--   harvest 10% of the forest every year
+- harvest 10% of the forest every year
 
--   run the model for 500 years
+- run the model for 500 years
 
--   try changing the harvesting rate to see what happens
+- try changing the harvesting rate to see what happens
 
 ## My answer {.scrollable .nostretch}
 
@@ -178,10 +177,10 @@ ggplot(as.data.frame(res), aes(time, carbon)) +
 
 Compute trajectories of forest biomass (or carbon) over time - given different harvesting rates
 
--   create a vector of different harvesting rates that we want to try
--   write a wrapper function to run our model and extract trajectories
--   run the wrapper function for our harvesting rates
--   graph
+- create a vector of different harvesting rates that we want to try
+- write a wrapper function to run our model and extract trajectories
+- run the wrapper function for our harvesting rates
+- graph
 
 ## My code {.scrollable}
 
@@ -219,8 +218,8 @@ res$time <- tm
 
 ## Plot the results {.scrollable}
 
--   Notice that stable forest carbon changes with harvest rates
--   Some forests are not stable - (or forest size goes to zero)
+- Notice that stable forest carbon changes with harvest rates
+- Some forests are not stable - (or forest size goes to zero)
 
 ```{r harvest2plot, echo=TRUE}
 # put in to a form where we can plot
@@ -252,15 +251,15 @@ How would you define it?
 
 ## A broader measure of stability {.scrollable}
 
--   persistence
+- persistence
 
--   cycling doesn't necessarily mean unstable in an ecological sense
+- cycling doesn't necessarily mean unstable in an ecological sense
 
--   define stability based on whether or not structure or function stays within expected ranges after a "press" or "pulse" disturbance
+- define stability based on whether or not structure or function stays within expected ranges after a "press" or "pulse" disturbance
 
--   can define metrics, similar to what we did for estimating performance or sensitivity
+- can define metrics, similar to what we did for estimating performance or sensitivity
 
--   multiple metrics can be useful
+- multiple metrics can be useful
 
 ## Examples? {.scrollable}
 
@@ -278,11 +277,11 @@ We can look at how the derivative (rate of change) \* under different system sta
 
 One way we can do this WITHOUT solving the differential equation is to look at the derivatives at different values (system states)
 
--   When the derivative is 0 the system is stable
+- When the derivative is 0 the system is stable
 
--   Positive derivatives are growth
+- Positive derivatives are growth
 
--   Negative are decline
+- Negative are decline
 
 We can use derivatives to see whether and when stability will happen
 
@@ -292,11 +291,11 @@ graph the derivative (how the forest carbon is changing) for different forest ca
 
 Notice where derivatives are
 
--   0
+- 0
 
--   positive (growing)
+- positive (growing)
 
--   negative (declining)
+- negative (declining)
 
 Recall these are all for a proportional harvest rate of 4% per year and a growth rate of 0.05, etc
 
@@ -323,11 +322,11 @@ ggplot(Ccurr, aes(Ccurr, derv)) +
 
 ## what do you learn from this? {.scrollable}
 
--   Is there a way to get a stable forest, given our harvest rate and growth rate?
+- Is there a way to get a stable forest, given our harvest rate and growth rate?
 
--   what size of forest would you need to *start* from
+- what size of forest would you need to *start* from
 
--   try it
+- try it
 
 ```{r try3}
 # rerun our model with new initial condition that we take from the plot
@@ -449,10 +448,9 @@ Explore on your own
 
 Try different combination of growth, carrying capacity and harvest rates...
 
--   Notice how carbon growth changes...
--   What does stability mean -
--   Can you find parameter sets that lead to a stable non-zero forest
-
+- Notice how carbon growth changes...
+- What does stability mean -
+- Can you find parameter sets that lead to a stable non-zero forest
 
 ## Sensitivity Analysis (optional: practice for Assignment 6) {.scrollable}
 
@@ -460,8 +458,7 @@ We could do some sensitivity analysis to see how harvest rate, and growth rate i
 
 Sensitivity of what? What do we care about?
 
--   where forest ends up after 10 years and 50 years (short and long planning horizons)
-
+- where forest ends up after 10 years and 50 years (short and long planning horizons)
 
 ## Workflow for Sensitivity Analysis {.scrollable}
 
@@ -477,10 +474,10 @@ Sensitivity of what? What do we care about?
 
 6)  run ODE for each parameter sets to fill in this metrics data structure
 
-    -   its usually helpful to create a wrapper function
-        -   runs ODE
-        -   extracts metrics
-    -   run wrapper function for each parameter sets
+    - its usually helpful to create a wrapper function
+      - runs ODE
+      - extracts metrics
+    - run wrapper function for each parameter sets
 
 7)  send the metrics back to the sensitivity analysis object (from Sobol)
 
@@ -488,7 +485,7 @@ Sensitivity of what? What do we care about?
 
 ## Code {.scrollable}
 
-Metric functions -  where forest ends up after 10 years and 50 years (short and long planning horizons)
+Metric functions - where forest ends up after 10 years and 50 years (short and long planning horizons)
 
 ```{r harvestsend, echo=TRUE}
 # fixed amount per year
@@ -583,8 +580,8 @@ ggplot(tmp, aes(metric, value, col = metric)) +
 
 ## Explore more {.scrollable}
 
--   graph response by parameter
--   sobol indices
+- graph response by parameter
+- sobol indices
 
 notice how we can see the impact of harvesting - and how growth rates reduce the sustainable harvest
 
@@ -700,12 +697,12 @@ $$ $$ P_{adjustment} = \exp{\frac{(Precip-P_{optimal})^2}{\sigma_{p}^2}} $$ $$ h
 
 Parameters are:
 
--   $r$ - growth rate
--   $K$ - carrying capacity
--   $harv$ - harvest rate
--   $biomass_{H50}$ - biomass at which harvest is reduced by
--   $P_{optimal}$ - precipitation for optimal growth
--   $\sigma_p$ - parameter that controls how quickly growth declines as precipitation moves away from
+- $r$ - growth rate
+- $K$ - carrying capacity
+- $harv$ - harvest rate
+- $biomass_{H50}$ - biomass at which harvest is reduced by
+- $P_{optimal}$ - precipitation for optimal growth
+- $\sigma_p$ - parameter that controls how quickly growth declines as precipitation moves away from
 
 ## Fixed Harvest {.scrollable}
 
@@ -754,7 +751,6 @@ ggplot(as.data.frame(res), aes(time, carbon)) +
 
 Think about what you would need to do to make this realistic
 
-
 ## Baseline: fixed harvest with constant growth {.scrollable .nostretch}
 
 Same parameters we will use for the Brazil case study, but growth does not depend on precipitation
@@ -783,8 +779,8 @@ Requires time varying input \* no problem \* make use of *Time* in differential 
 
 # Case study - semi-arid tropical forest n N-E Brazil
 
--   Tropical forest in brazil
--   Fuel wood and charcoal harvesting is widespread
+- Tropical forest in brazil
+- Fuel wood and charcoal harvesting is widespread
 
 I downloaded precipitation data from CHIRPS (Climate Hazards Group InfraRed Precipitation with Station data) - uses a combination of satellite, gauge and model data to estimate precipitation
 
@@ -842,9 +838,9 @@ We can use the same trick as precipitation: a time series of shocks is just anot
 
 $$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-sens*shock[time]*biomass$$
 
--   $shock[time]$: did a shock happen this year? (1 = yes, 0 = no)
+- $shock[time]$: did a shock happen this year? (1 = yes, 0 = no)
 
--   $sens$: sensitivity - the fraction of biomass lost when a shock happens
+- $sens$: sensitivity - the fraction of biomass lost when a shock happens
 
 Is this shock exogenous or endogenous? What would you need to change to make it the other one?
 
@@ -870,9 +866,9 @@ sum(shock)
 
 Compare two forests that lose the same amount *on average*
 
--   **Pulse**: lose 40% of biomass in a shock, with a 10% chance of a shock each year
+- **Pulse**: lose 40% of biomass in a shock, with a 10% chance of a shock each year
 
--   **Press**: lose 4% of biomass every year (0.4 * 0.1) - this is just our proportional harvest model
+- **Press**: lose 4% of biomass every year (0.4 \* 0.1) - this is just our proportional harvest model
 
 From our stability analysis, the press forest settles at $K*(1-\frac{harv}{r})$
 
@@ -902,13 +898,13 @@ shockres %>% filter(time > 50) %>% summarize(pulse = mean(pulse), press = mean(p
 
 ## What do you notice? {.scrollable}
 
--   the press forest reaches a stable value; the pulse forest never settles
+- the press forest reaches a stable value; the pulse forest never settles
 
--   but the pulse forest keeps recovering - would you call it stable? (think back to our *broader measure of stability*: persistence, staying within an expected range)
+- but the pulse forest keeps recovering - would you call it stable? (think back to our *broader measure of stability*: persistence, staying within an expected range)
 
--   the averages are not the same, even though the average loss rate is
+- the averages are not the same, even though the average loss rate is
 
--   a different set of random shocks gives a different answer - try changing the seed
+- a different set of random shocks gives a different answer - try changing the seed
 
 ## Try it with a partner {.scrollable}
 
@@ -954,8 +950,8 @@ ggplot(sevres, aes(time, carbon)) +
 
 Use the workflow from Lecture 8 (AI for sensitivity analysis): *you* decide the metrics, parameter ranges and checks - the assistant fills in syntax
 
--   metrics: average biomass in the last 5 years, and number of years below the minimum carbon
--   check each step (test the metric function and the wrapper on one parameter set) before running everything
+- metrics: average biomass in the last 5 years, and number of years below the minimum carbon
+- check each step (test the metric function and the wrapper on one parameter set) before running everything
 
 ## Outline as comments (give this to the assistant) {.scrollable}
 
@@ -1110,17 +1106,17 @@ sens_harvest_yearsbelowmin$T
 
 For understanding, estimating, communicating how a system responds to change, dynamic models are a powerful tool - they can be used to predict how something we care about will change over space and/or time (*system evolution*)
 
--   things that evolve over time/space are often represented as differential equations
+- things that evolve over time/space are often represented as differential equations
 
-    -   the differential equation describes the "theory" of how the system evolves
+  - the differential equation describes the "theory" of how the system evolves
 
--   even complex differential equations can be put into models through numerical intergration
+- even complex differential equations can be put into models through numerical intergration
 
--   they can be used to do sensitivity analysis of output
+- they can be used to do sensitivity analysis of output
 
-    -   output response to variation in inputs/parameters
-    -   quantifying how summary measures respond to variation in inputs/parameters
-    -   they can be used to explore how disturbance (or intervention) interacts with the properties of the system
+  - output response to variation in inputs/parameters
+  - quantifying how summary measures respond to variation in inputs/parameters
+  - they can be used to explore how disturbance (or intervention) interacts with the properties of the system
 
 ## Extra Credit Assignment {.scrollable}
 

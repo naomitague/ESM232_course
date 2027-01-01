@@ -1,0 +1,11 @@
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+.quarto/
+*_files/
+*_cache/
+lectures_qmd/*.html
+DiscussionSections/*.html
+assignments/*.html
+**/*.quarto_ipynb

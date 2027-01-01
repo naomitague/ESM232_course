@@ -16,6 +16,15 @@ Class will include a mix of lectures and in-class hands-on examples, using stude
 
 The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendance details.
 
+## Course materials
+
+Full lectures (Quarto files you can add notes to), scaffolds to fill in during class, R functions, data and papers. We add to these as we go, so get the latest version before each class.
+
+[Download course materials (zip)](https://github.com/naomitague/EDS-230-ESM-232-W27/archive/refs/heads/main.zip){.btn .btn-primary} [GitHub repository](https://github.com/naomitague/EDS-230-ESM-232-W27){.btn .btn-outline-primary}
+
+-   **Using git?** Fork and clone the repository, then pull before each class. The README has the steps.
+-   **Taking notes or filling in a scaffold?** Save a copy with a new name in the same folder first, so that new materials never overwrite your work.
+
 ## Teaching team
 
 **Instructor:** [Naomi Tague](https://tagueteamlab.org/)
@@ -26,9 +35,9 @@ The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendan
 
 **Teaching assistant:** Ojas Sarup
 
--   **Office:** Bren Hall 1006
+-   **Office:** TBA
 -   **Office hours:** TBA
--   **Email:** ojassarup@\ucsb.edu 
+-   **Email:** ojassarup\@ucsb.edu 
 
 ## Where we will be
 
@@ -51,7 +60,7 @@ The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendan
 
 -   I will assume that everyone has some basic R skills, including how to use git, ggplot and Quarto, and how to build simple functions.
 -   Many classes will be working classes, so bring your laptop to class.
--   Lecture slides are linked from the **Lectures** menu above. Example functions, data and Quarto files are in the course GitHub repository; pull before each class so you have the latest materials.
+-   Lecture slides are linked from the **Lectures** menu above. Example functions, data and Quarto files are in [Course materials](#course-materials); get the latest version before each class.
 
 ## Tentative schedule
 
@@ -72,7 +81,7 @@ The full [syllabus (PDF)](syllabus.pdf) has grading, AI-tool policy and attendan
 
 There are 9 assignments plus weekly in-class quizzes. Some assignments will be done in groups. Most are short coding assignments with a one-paragraph write-up. Assignment instructions are linked from the **Assignments** menu above.
 
-Assignments are submitted on [Canvas](https://www.canvas.ucsb.edu/), which also has grading rubrics you may find helpful. We also use Canvas for announcements.
+Assignments are submitted on [Canvas](https://ucsb.instructure.com/courses/37470), which also has grading rubrics you may find helpful. We also use Canvas for announcements.
 
 ## Protocols and guidance
 

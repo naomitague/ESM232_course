@@ -21,11 +21,18 @@
     "text": "Course description\nComputer-based modeling and simulation are widely used tools in both practical environmental problem solving and in environmental research. Models give us a way to look at the world through a mixture of data and theory. A good model can help us to understand how the world works and how decisions that we make might change the world in ways that are important to us. There are many different types of models, from simple to complex, and models are often tailored to answer specific questions. This course will give you skills that help you to choose which model, or modeling technique, is right for you given the task at hand. The course will cover designing a new model and evaluating existing models. We will emphasize best practices, such as sensitivity and uncertainty analysis, that help to design and use models to reliably support environmental problem solving. This is a skills-based course and we will use R as our basic platform.\nClass will include a mix of lectures and in-class hands-on examples, using students’ own computers. Discussion sections will elaborate on lecture topics and provide time to work on assignments with instructor and TA support.\nThe full syllabus (PDF) has grading, AI-tool policy and attendance details."
   },
   {
+    "objectID": "index.html#course-materials",
+    "href": "index.html#course-materials",
+    "title": "Environmental Modelling",
+    "section": "Course materials",
+    "text": "Course materials\nFull lectures (Quarto files you can add notes to), scaffolds to fill in during class, R functions, data and papers. We add to these as we go, so get the latest version before each class.\nDownload course materials (zip) GitHub repository\n\nUsing git? Fork and clone the repository, then pull before each class. The README has the steps.\nTaking notes or filling in a scaffold? Save a copy with a new name in the same folder first, so that new materials never overwrite your work."
+  },
+  {
     "objectID": "index.html#teaching-team",
     "href": "index.html#teaching-team",
     "title": "Environmental Modelling",
     "section": "Teaching team",
-    "text": "Teaching team\nInstructor: Naomi Tague\n\nOffice: Bren Hall 4516\nOffice hours: email to set a time\nEmail: tague@ucsb.edu\n\nTeaching assistant: Ojas Sarup\n\nOffice: Bren Hall 1006\nOffice hours: TBA\nEmail: ojassarup@.edu"
+    "text": "Teaching team\nInstructor: Naomi Tague\n\nOffice: Bren Hall 4516\nOffice hours: email to set a time\nEmail: tague@ucsb.edu\n\nTeaching assistant: Ojas Sarup\n\nOffice: TBA\nOffice hours: TBA\nEmail: ojassarup@ucsb.edu"
   },
   {
     "objectID": "index.html#where-we-will-be",
@@ -46,7 +53,7 @@
     "href": "index.html#computing",
     "title": "Environmental Modelling",
     "section": "Computing",
-    "text": "Computing\n\nI will assume that everyone has some basic R skills, including how to use git, ggplot and Quarto, and how to build simple functions.\nMany classes will be working classes, so bring your laptop to class.\nLecture slides are linked from the Lectures menu above. Example functions, data and Quarto files are in the course GitHub repository; pull before each class so you have the latest materials."
+    "text": "Computing\n\nI will assume that everyone has some basic R skills, including how to use git, ggplot and Quarto, and how to build simple functions.\nMany classes will be working classes, so bring your laptop to class.\nLecture slides are linked from the Lectures menu above. Example functions, data and Quarto files are in Course materials; get the latest version before each class."
   },
   {
     "objectID": "index.html#tentative-schedule",

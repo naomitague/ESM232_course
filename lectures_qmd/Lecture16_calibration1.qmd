@@ -17,51 +17,51 @@ editor: visual
 
 Why?
 
--   to make a "case" for why you selected this model for your project
--   reduce parameter uncertainty - **Calibration**
+- to make a "case" for why you selected this model for your project
+- reduce parameter uncertainty - **Calibration**
 
 ## Return to Quiz 3 - Evaluating model {.scrollable}
 
--   Kelp abundance forecasts (Santa Barbara Channel surveys) Compare predicted kelp biomass to observed survey data using MAE, RMSE, and MSE.
+- Kelp abundance forecasts (Santa Barbara Channel surveys) Compare predicted kelp biomass to observed survey data using MAE, RMSE, and MSE.
 
--   Salinity model (Nueces Bay freshwater flow impacts) Compare competing models using AIC based on observed salinity measurements.
+- Salinity model (Nueces Bay freshwater flow impacts) Compare competing models using AIC based on observed salinity measurements.
 
--   Coral community (reef transect data) Compare predicted percent coral cover to observed field data using statistical goodness-of-fit testing.
+- Coral community (reef transect data) Compare predicted percent coral cover to observed field data using statistical goodness-of-fit testing.
 
--   Monsoon simulation (observed precipitation and windspeed records) Compare simulated storm outputs to observed meteorological station data using prediction error metrics (e.g., RMSE).
+- Monsoon simulation (observed precipitation and windspeed records) Compare simulated storm outputs to observed meteorological station data using prediction error metrics (e.g., RMSE).
 
--   Dam impact classification model (observed ecological damage records) Evaluate predicted impact class (low/medium/high) using classification accuracy against observed outcomes.
+- Dam impact classification model (observed ecological damage records) Evaluate predicted impact class (low/medium/high) using classification accuracy against observed outcomes.
 
--   Rainfall prediction model (observed precipitation totals) Compare predicted rainfall to observed rainfall using error metrics and unit consistency checks.
+- Rainfall prediction model (observed precipitation totals) Compare predicted rainfall to observed rainfall using error metrics and unit consistency checks.
 
 ## Calibration and Optimization
 
 What we've already been doing in sensitivity analysis
 
--   Generate parameter sets (e.g., Sobol)
--   Compute metrics for each results (metrics function)
--   Use sensitivity metrics to find which parameters contribute most to output variation
+- Generate parameter sets (e.g., Sobol)
+- Compute metrics for each results (metrics function)
+- Use sensitivity metrics to find which parameters contribute most to output variation
 
 Calibration - Pick the "best" parameter set - Or pick only parameter sets that perform well
 
 ## Quantifying Model Performance {.scrollable}
 
--   Depends on type of model output
+- Depends on type of model output
 
-    -   single value (mean energy production from a solar panel)
-    -   time series (streamflow, PM10, monthly energy production )
-    -   spatial pattern (population, income level)
-    -   space-time (pollution in different cites over time, forest biomass growth across different forests)
+  - single value (mean energy production from a solar panel)
+  - time series (streamflow, PM10, monthly energy production )
+  - spatial pattern (population, income level)
+  - space-time (pollution in different cites over time, forest biomass growth across different forests)
 
--   Depends on observations
+- Depends on observations
 
-    -   often not as "dense" as model output (e.g samples)
-    -   often you are sampling (e.g mean PM10, mean streamflow) so there is also error/uncertainty in the observation
+  - often not as "dense" as model output (e.g samples)
+  - often you are sampling (e.g mean PM10, mean streamflow) so there is also error/uncertainty in the observation
 
 ## Metrics
 
--   what is possible given available data
--   what is important to get "right" given model application
+- what is possible given available data
+- what is important to get "right" given model application
 
 ## Example (Picking model based on performance)
 
@@ -71,18 +71,18 @@ Calibration - Pick the "best" parameter set - Or pick only parameter sets that p
 
 ## Some classic metrics {.scrollable}
 
--   t.test (are the means different)
--   var.test (are the variances different)
+- t.test (are the means different)
+- var.test (are the variances different)
 
 Dynamic models (trends over space and time)
 
--   RMSE (Root Mean Square Error)
--   Correlation ($R^2$)
--   NSE (Nash-Sutcliffe Efficiency) (variance weighted correlation)
+- RMSE (Root Mean Square Error)
+- Correlation ($R^2$)
+- NSE (Nash-Sutcliffe Efficiency) (variance weighted correlation)
 
 But you can code your own
 
--   make them an R function for utility
+- make them an R function for utility
 
 ## Percent Error (Relative Bias)
 
@@ -100,8 +100,8 @@ relerr = function(m, o) {
 
 ## NSE Nash-Sutcliffe Efficiency
 
--   commonly used in hydrology
--   likes a mean squared error but normalized by the variance of the observations
+- commonly used in hydrology
+- likes a mean squared error but normalized by the variance of the observations
 
 $NSE = \frac{\sum((m_i - o_i)^2)}{\sum((o_i - mean(o))^2}$
 
@@ -117,8 +117,8 @@ nse = function(m, o) {
 
 ## Soft Metrics: Fuzzy Evaluation
 
--   Handle uncertainty/imprecise/quantitative data
--   Fuzzy membership functions
+- Handle uncertainty/imprecise/quantitative data
+- Fuzzy membership functions
 
 Many options - here's one example
 
@@ -142,9 +142,9 @@ Lets say our model predicts forest biomass for a 200 year old Ponderosa pine for
 
 Estimating forest biomass is hard and there is a lot of uncertainty in the observations and we don't have estimates for our specific forest - but we know from forest service databases
 
--   biomass is usually between 100 and 200 Mg/ha (for most Ponderosa pine forests)
--   occasionally it can be as low as 50 Mg/ha
--   occasionally as high as 300 Mg/ha
+- biomass is usually between 100 and 200 Mg/ha (for most Ponderosa pine forests)
+- occasionally it can be as low as 50 Mg/ha
+- occasionally as high as 300 Mg/ha
 
 ```{r, setup}
 library(tidyverse)
@@ -180,9 +180,9 @@ For a given year, we just know whether the water manager reported a drought
 
 For our watershed
 
--   if streamflow was less than 800 mm/year then for sure it was a drought
--   if streamflow was between 800 and 1000 mm/year then it was a drought with some uncertainty
--   if streamflow is above 1000 mm/year then it was not a drought
+- if streamflow was less than 800 mm/year then for sure it was a drought
+- if streamflow was between 800 and 1000 mm/year then it was a drought with some uncertainty
+- if streamflow is above 1000 mm/year then it was not a drought
 
 But all we know is the report for each year
 
@@ -192,10 +192,10 @@ Can we evaluate our model performance given this uncertainty?
 
 Two Conditions
 
--   there is a drought
-    -   a1=0, a2=0, a3=800, a4=1000\
--   there is not a drought (for upper bound just pick really large numbers )
-    -   a1=800, a2=1000, a3=10000, a4=10000
+- there is a drought
+  - a1=0, a2=0, a3=800, a4=1000\
+- there is not a drought (for upper bound just pick really large numbers )
+  - a1=800, a2=1000, a3=10000, a4=10000
 
 ```{r}
 source(here("R/fuzzy_perf.R"))
@@ -246,18 +246,18 @@ How important is the metric?
 
 ## RHESSys {.scrollable}
 
--   run for 101 parameter sets
+- run for 101 parameter sets
 
 Each parameter set
 
--   Water year 1966 to 1990
--   Streamflow each day
--   Table organized each run in a column
+- Water year 1966 to 1990
+- Streamflow each day
+- Table organized each run in a column
 
 And we have observed data
 
--   Which parameter sets are acceptable?
--   What if we just pick the best one?
+- Which parameter sets are acceptable?
+- What if we just pick the best one?
 
 ## Load the data {.scrollable}
 
@@ -289,7 +289,7 @@ p1+geom_line(data=subset(msage, wy == 1970), aes(as.Date(date), obs), linewidth=
 
 ## Calibration metrics for each parameter set {.scrollable .nostretch}
 
--   NSE
+- NSE
 
 ```{r, echo=TRUE, eval=TRUE}
 
@@ -315,16 +315,16 @@ ggplot(msage, aes(as.Date(date), msage[,best_par]))+geom_line(col="red")+
 
 ## Our class experiment
 
--   code your own metric function - pick something that you think is important for an application of a model that predicts streamflow
+- code your own metric function - pick something that you think is important for an application of a model that predicts streamflow
 
--   consider subseting to a specific season (e.g. summer) or specific flow conditions (e.g. low flow) and compute your metric for that subset of the data
+- consider subseting to a specific season (e.g. summer) or specific flow conditions (e.g. low flow) and compute your metric for that subset of the data
 
--   add the quiz the column number of your metric
+- add the quiz the column number of your metric
 
 ## Equifinality
 
--   Many parameter sets yield similar performance
--   Limits confidence in "best" calibration
+- Many parameter sets yield similar performance
+- Limits confidence in "best" calibration
 
 ![Equifinality](img/dottyplots.png)
 
@@ -332,39 +332,37 @@ ggplot(msage, aes(as.Date(date), msage[,best_par]))+geom_line(col="red")+
 
 Parameter selection will be effected by:
 
--   calibration period
--   observation/measurement error
--   poor identifiablity (equifinality)
--   choice of performance metric
+- calibration period
+- observation/measurement error
+- poor identifiablity (equifinality)
+- choice of performance metric
 
 How can we be more robust in parameter selection?
 
 ## Calibration - an alternative {.scrollable}
 
--   Generate parameter sets
+- Generate parameter sets
 
--   Run model and compute metrics for each set
+- Run model and compute metrics for each set
 
--   Keep all acceptable parameter sets (or sample across them)
+- Keep all acceptable parameter sets (or sample across them)
 
--   Show uncertainty in estimates due to variation across acceptable parameter sets
+- Show uncertainty in estimates due to variation across acceptable parameter sets
 
--   If you need a single estimate
+- If you need a single estimate
 
-    -   use an ensemble approach
-    -   average estimates from all parameters
-    -   weight estimate from each parameter by performance
+  - use an ensemble approach
+  - average estimates from all parameters
+  - weight estimate from each parameter by performance
 
 ## Using Performance to Weight Estimate
 
-::::: {.columns}
-
-:::: {.column width="60%"}
+::::: columns
+::: {.column width="60%"}
 ![Equifinality](img/weights.png)
-::::
+:::
 
-:::: {.column width="40%"}
+::: {.column width="40%"}
 Mean weighted estimate (MWE) - Weighted average of outputs by performance - Produces MWE (Mean Weighted Estimate)
-::::
-
+:::
 :::::

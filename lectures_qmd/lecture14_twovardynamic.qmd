@@ -579,16 +579,16 @@ ggarrange(p1, p2b)
 
 ## For next class (Feb 23): RHESSys papers {.scrollable}
 
--   [Burke et al., 2021](../papers/Frontiers_Burke_Fueltreatments.pdf)
+- [Burke et al., 2021](../papers/Frontiers_Burke_Fueltreatments.pdf)
 
--   [Graup et al., 2022](../papers/JGR%20Biogeosciences%20-%202022%20-%20Graup%20-%20Subsurface%20Lateral%20Flows%20Buffer%20Riparian%20Water%20Stress%20Against%20Snow%20Drought%20%281%29.pdf)
+- [Graup et al., 2022](../papers/JGR%20Biogeosciences%20-%202022%20-%20Graup%20-%20Subsurface%20Lateral%20Flows%20Buffer%20Riparian%20Water%20Stress%20Against%20Snow%20Drought%20%281%29.pdf)
 
--   Pick one of the papers to focus on in more detail, for this paper do the following:
+- Pick one of the papers to focus on in more detail, for this paper do the following:
 
--   In 2-3 sentences, describe how parameter uncertainty was used in the paper
+- In 2-3 sentences, describe how parameter uncertainty was used in the paper
 
--   Ask one question - something you'd like to know that wasn't covered or wasn't clear in the paper
+- Ask one question - something you'd like to know that wasn't covered or wasn't clear in the paper
 
--   If you had the same model set up available to you, what additional scenario could you run? why?
+- If you had the same model set up available to you, what additional scenario could you run? why?
 
--   Upload to Canvas before class - and we will finalize in class
+- Upload to Canvas before class - and we will finalize in class

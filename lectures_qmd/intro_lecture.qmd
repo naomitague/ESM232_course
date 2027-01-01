@@ -110,13 +110,12 @@ This application of models is often in the form of a question
 
 ## Example of Model for Understanding
 
-::::: {.columns}
-
-:::: {.column width="58%"}
+::::: columns
+::: {.column width="58%"}
 ![Example](img/intro_example.png)
-::::
+:::
 
-:::: {.column width="42%"}
+::: {.column width="42%"}
 In a particular place (Baltimore Harbor),
 
 Would temperature often be a limiting factor in eutrophication?
@@ -124,8 +123,7 @@ Would temperature often be a limiting factor in eutrophication?
 At what times of year, would N-export matter?
 
 [US EPA Source](http://www.newworldencyclopedia.org/entry/File:Eutrophication.jpg) (hosted by New World Encyclopedia)
-::::
-
+:::
 :::::
 
 # Models for estimation and what if scenarios

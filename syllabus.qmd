@@ -8,6 +8,12 @@ editor: visual
 
 Class will include a mix of lectures and in class hands-on examples, using students’ own computers. Discussion sections will elaborate on lecture topics and provide time for students to work on assignments with instructor and TA support.
 
+::: {.callout-important appearance="simple" icon="false"}
+**All lecture materials will be available on the course website:**
+
+<https://naomitague.github.io/ESM232_course/>
+:::
+
 # Teaching team
 
 **Instructor:** Naomi Tague (https://tagueteamlab.org/)
@@ -18,13 +24,13 @@ Class will include a mix of lectures and in class hands-on examples, using stude
 
 **Teaching assistant:** Ojas Sarup
 
-- **Office:** BH 4329 (Manzanita)
-- **Office hours:** Tuesday 2:00-4:00 PM
+- **Office:** TBA
+- **Office hours:** TBA
 - **Email:** ojassarup\@ucsb.edu
 
 # Where we will be
 
-- **Lectures:** Tues, Thur 9:30-10:45 (**ES Seminar Room 4016**)\
+- **Lectures:** Tues, Thur 9:30-10:45 (**BH 1424**)\
 - **Discussion Section Friday** 9:00-10:20 (**BH 1424**)\
 
 # Learning objectives
@@ -55,7 +61,9 @@ Class will include a mix of lectures and in class hands-on examples, using stude
 
 - All of the class material (example functions, data, and Quarto presentations from lectures) will be available on the course *github* site. I will update the repository before each class- so make sure you pull before class so you have access to all of the materials.
 
-- Here's the repo "[https://github.com/naomitague/EDS-230-ESM-232-W27.git](https://github.com/naomitague/EDS-230-ESM-232-W26.git){.uri}"
+- Here's the repo <https://github.com/naomitague/EDS-230-ESM-232-W27.git>
+
+- If you aren't using git, you can download everything as a zip file from the [course website](https://naomitague.github.io/ESM232_course/)
 
 - Remember that in *git* does not allow nested repositories - so *clone* the class site somewhere that it will not overlap with other repositories.
 
@@ -77,7 +85,7 @@ This Friday's discussion is *open* , If you have questions about how to use *Git
 
 - If you have to miss class, let Ojas and myself know by email
 
-#  Using AI-tools in this course
+# Using AI-tools in this course
 
 There are pro's and con's to using AI-tools while you are learning environmental modeling (coding in general)
 
@@ -173,7 +181,7 @@ See Table Below
 | Jan 22 / 27      | Almond Sensitivity                | 10          |
 | Feb 3 / Feb 10   | Sobol and Sensitivity             | 10          |
 | Feb 17 / 24      | Dynamic Model and Sensitivity     | 15          |
-| Feb 17 / March 9 | Final Assignment: Model Plan      | 15          |
+| Feb 17 / March 9 | Designing a model plan            | 15          |
 | Feb 24 / March 3 | Two-variable Dynamics             | 10          |
 | March 2 / 9      | Model Calibration and Uncertainty | 5           |
 | Throughout       | In-class Quizzes                  | 10          |
@@ -183,7 +191,7 @@ Assignments will vary in length but most will be short coding assignments with a
 
 Assignments will be submitted on [Canvas](https://www.canvas.ucsb.edu/) *Canvas* provides grading rubrics that you may find helpful.
 
-[Here's the link to our courses Canvas site](https://ucsb.instructure.com/courses/30595) We will also use this for announcements
+[Here's the link to our courses Canvas site](https://ucsb.instructure.com/courses/37470) We will also use this for announcements
 
 # Protocols and Guidance
 

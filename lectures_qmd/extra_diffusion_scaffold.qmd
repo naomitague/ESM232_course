@@ -7,6 +7,15 @@ css: ["slides.css"]
 editor: visual
 ---
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(tidyverse)
+library(deSolve)
+library(here)
+library(sensitivity)
+```
+
 # Application of diffusion model
 
 ```{r, rundiffusion}

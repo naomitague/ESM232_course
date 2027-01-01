@@ -19,7 +19,6 @@ The Sobol exercise is an unfinished outline for live coding with an AI assistant
 -->
 ```
 
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
@@ -79,23 +78,23 @@ ggplot(answers_df, aes(x = answercat, fill = answercat)) +
 
 Last week: calibration - choosing parameters that make the model perform best
 
--   that is already a kind of optimization: *maximize performance by changing parameters*
+- that is already a kind of optimization: *maximize performance by changing parameters*
 
 Today: the parameter is a **decision** we control (irrigation, harvest rate, sea wall height)
 
--   what value gives the best outcome?
+- what value gives the best outcome?
 
 ## Optimization
 
 Sometimes you want to converge on a single parameter set
 
--   if that parameter reflects a decisions (harvest rate), what should you do?
+- if that parameter reflects a decisions (harvest rate), what should you do?
 
 Selecting parameters that maximize or minimize something
 
--   if that something is model performance its a form of calibration
+- if that something is model performance its a form of calibration
 
--   sometimes its finding parameter values that push the system to a desirable state
+- sometimes its finding parameter values that push the system to a desirable state
 
 Examples?
 
@@ -103,11 +102,11 @@ Examples?
 
 Optimization requres that you define..
 
--   the *objective/output* that you want to minimize or maximize
+- the *objective/output* that you want to minimize or maximize
 
--   the *free parameters* (or inputs) that you can “play” with to change the output
+- the *free parameters* (or inputs) that you can “play” with to change the output
 
--   the *model* (or set of models) that define the relationship between the output and the parameters
+- the *model* (or set of models) that define the relationship between the output and the parameters
 
 # Optimization
 
@@ -119,8 +118,8 @@ Optimization requres that you define..
 
 the objective may be multi-dimensional if you are trying to minimize two or more things at the same time
 
--   minimize energy use and water use
--   maximize profit and minimize energy use
+- minimize energy use and water use
+- maximize profit and minimize energy use
 
 **Pareto optimality**
 
@@ -130,9 +129,9 @@ point where any change in one variable will reduce objective for the other varia
 
 One option - define an objective function (single variable) that combines the two variables useful because you can decide on the weighting
 
--   0.5*energy.use + 0.5*cost
+- 0.5*energy.use + 0.5*cost
 
--   0.8*energy.use + 0.2*cost
+- 0.8*energy.use + 0.2*cost
 
 make sure that energy.use and costs are relative values so that it makes sense to add them
 
@@ -144,11 +143,11 @@ alot like developing *performance metrics* (performance metrics are a type of ob
 
 You can have more than one “free” parameters - parameters that you can vary to minimize or maximize your objective
 
--   minimizing energy use by changing both time of day that a factory functions and the operating temperature
+- minimizing energy use by changing both time of day that a factory functions and the operating temperature
 
--   minimizing air pollution by reducing the number of drivers and the time spent driving
+- minimizing air pollution by reducing the number of drivers and the time spent driving
 
--   maximizing species richness by increasing fire frequency and reducing fire severity
+- maximizing species richness by increasing fire frequency and reducing fire severity
 
 ## Optimization
 
@@ -164,11 +163,11 @@ How easy the optimization is depends on the model
 
 Three possibilities
 
--   the minimum can be derived mathematically
+- the minimum can be derived mathematically
 
--   you can graph the relationships and “see” the minimum
+- you can graph the relationships and “see” the minimum
 
--   you get there by trial and error - we have very sophisticated ways of doing the “trial and error”
+- you get there by trial and error - we have very sophisticated ways of doing the “trial and error”
 
 ## Optimization Example
 
@@ -184,8 +183,8 @@ Searching uses result of one parameter set to inform the next parameter set to t
 
 Optimization approaches vary in terms of ability
 
--   to find non-local optima
--   ability to handle multiple criteria
+- to find non-local optima
+- ability to handle multiple criteria
 
 ## Key Optimization Challenge
 
@@ -201,18 +200,18 @@ Math geeks and engineers have developed all kinds of strategies for search param
 
 One more distinction
 
--   Constrained vs unconstrained
+- Constrained vs unconstrained
 
 unconstrained …what we’ve been looking at in calibration exercies
 
--   Constrained….add rules about what parameters can be selected (e.g you must purchase at least 20 units of x)
+- Constrained….add rules about what parameters can be selected (e.g you must purchase at least 20 units of x)
 
 ## Optimization
 
 Optimization of more complex models
 
--   think about coming up with the optimal sea wall size in coastal flooding model
--   may include running a dynamic model - optimal harvest rate
+- think about coming up with the optimal sea wall size in coastal flooding model
+- may include running a dynamic model - optimal harvest rate
 
 Almost always requires a search "technique" because input-output relationships are non-linear
 
@@ -220,11 +219,11 @@ Almost always requires a search "technique" because input-output relationships a
 
 Different R functions available that help with automate the “searching” for you
 
--   dealing with multi-dimensional search spaces
+- dealing with multi-dimensional search spaces
 
--   dealing with complex (multi-min, multi-max) search spaces
+- dealing with complex (multi-min, multi-max) search spaces
 
--   constrained/unconstrained
+- constrained/unconstrained
 
 # Optimization in R
 
@@ -242,8 +241,8 @@ If not R can help you do that two steps
 
 Can also provide:
 
--   tol - tolerance (how close do you have to get )
--   maximum - if maximum=T, finds the maximum; default is finding the minimum
+- tol - tolerance (how close do you have to get )
+- maximum - if maximum=T, finds the maximum; default is finding the minimum
 
 ## Simple Example {.scrollable .nostretch}
 
@@ -282,30 +281,28 @@ result
 
 ## Optimization in R - a more complex example
 
-::::: {.columns}
-
-:::: {.column width="50%"}
+:::::: columns
+::: {.column width="50%"}
 ![](img/optorchard.jpeg)
-::::
+:::
 
 :::: {.column width="50%"}
 ::: {style="font-size: 0.8em;"}
 Lets say we have an option to purchase irrigation water;
 
--   the contract requires us to commit to purchasing the irrigation water for a number of years in the future;
--   we want to know how much irrigation water to purchase to maximize our profit from growing almonds (or some other crop)
+- the contract requires us to commit to purchasing the irrigation water for a number of years in the future;
+- we want to know how much irrigation water to purchase to maximize our profit from growing almonds (or some other crop)
 :::
 ::::
-
-:::::
+::::::
 
 ## Optimization in R
 
 What we have
 
--   we have a model of yield as a function of irrigation and climate
--   we have a cost of irrigation water and prices for yields
--   we have all of this for 10 years
+- we have a model of yield as a function of irrigation and climate
+- we have a cost of irrigation water and prices for yields
+- we have all of this for 10 years
 
 ![](img/optirrig.jpeg)
 
@@ -323,9 +320,9 @@ We also have a model of profit that accounts for price of the crop and costs of 
 
 ## Coupled models
 
--   recall how we combined yield, NPV and profit models together into a single function - a wrapper function
+- recall how we combined yield, NPV and profit models together into a single function - a wrapper function
 
--   *compute_profit* - calls *compute_yield*
+- *compute_profit* - calls *compute_yield*
 
 We can use **optimize** here on our coupled model - leave one input or parameter "free" - e.g use for upper and lower bounds in the optimation
 
@@ -335,27 +332,27 @@ We will keep irrigation "free"
 
 compute_yield
 
--   T annual temperature (C)
+- T annual temperature (C)
 
--   P annual precipitation (mm)
+- P annual precipitation (mm)
 
--   irr irrigation in (mm)
+- irr irrigation in (mm)
 
--   crop.pars
+- crop.pars
 
-    ```         
-    * max.water  maximum water requirement (mm)
-    * Topt optimal temperature (C)
-    * ts slope on temperature/yield relationship
-    * tp slope on precipitation/yield relationship
-    * base.yield baseline yield  (kg)
-    ```
+  ```         
+  * max.water  maximum water requirement (mm)
+  * Topt optimal temperature (C)
+  * ts slope on temperature/yield relationship
+  * tp slope on precipitation/yield relationship
+  * base.yield baseline yield  (kg)
+  ```
 
 Additional Parameters for Compute_Profit
 
--   discount (for computing NPV)
--   price. (price for yield \$/kg)
--   cost (cost of irrigation \$/mm)
+- discount (for computing NPV)
+- price. (price for yield \$/kg)
+- cost (cost of irrigation \$/mm)
 
 ## Example Optimization {.scrollable}
 
@@ -391,8 +388,8 @@ Why not?
 
 You can run your optimization for a range of water prices
 
--   Informal Sensitivity
--   Sobol
+- Informal Sensitivity
+- Sobol
 
 # Informal Sensitivity with optimization
 
@@ -424,11 +421,11 @@ ggplot(result, aes(water_price, maximum)) +
 
 Helps to do it in steps
 
--   model code
--   wrapper function
--   parameter samplinng using sobol
--   run wrapper function
--   send results back to sobol object \* analyze sensitvity
+- model code
+- wrapper function
+- parameter samplinng using sobol
+- run wrapper function
+- send results back to sobol object \* analyze sensitvity
 
 ```{r, testing}
 # reset to a single water price (the chunk above used a sequence)
@@ -482,8 +479,7 @@ optimize_profit(T = temp, P = precip, discount =discount, price = crop_price, co
 
 ```
 
-
-# Final Assignment
+# Assignment: Designing a model plan
 
 and reminder to do course evaluations
 

@@ -132,5 +132,5 @@ website:
             href: "assignments/Assignment7_twovar_ODE.qmd"
           - text: "8. Calibration"
             href: "assignments/Assignment8_Calibration.qmd"
-          - text: "Final: Model plan"
+          - text: "Designing a model plan"
             href: "assignments/wrapupassignment.qmd"

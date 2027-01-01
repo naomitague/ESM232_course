@@ -10,6 +10,8 @@
 #      terminal run `quarto render`. Output goes to docs/.
 #   4. Publish: commit and push, INCLUDING the docs/ folder.
 #      GitHub Pages serves docs/ on the main branch.
+#   5. Share files with students: Rscript share_with_students.R
+#      (instructions are at the top of that file).
 #
 # Pages are only re-run when their .qmd changes (freeze: auto), so a
 # full render is quick after the first time. The _freeze/ folder that
@@ -77,7 +79,7 @@ execute:
 website:
   title: "ESM 232 / EDS 230: Environmental Modelling"
   site-url: https://naomitague.github.io/ESM232_course/
-  repo-url: https://github.com/naomitague/ESM232_course
+  repo-url: https://github.com/naomitague/EDS-230-ESM-232-W27
   page-navigation: false
   navbar:
     background: "#003660"
@@ -172,11 +174,14 @@ website:
           #   href: assignments/Assignment7_twovar_ODE.qmd
           # - text: "8. Calibration"
           #   href: assignments/Assignment8_Calibration.qmd
-          # - text: "Final: Model plan"
+          # - text: "Designing a model plan"
           #   href: assignments/wrapupassignment.qmd
     right:
+      - text: "Course materials"
+        href: index.qmd#course-materials
       - icon: github
-        href: https://github.com/naomitague/ESM232_course
+        aria-label: "Course materials on GitHub"
+        href: https://github.com/naomitague/EDS-230-ESM-232-W27
   page-footer:
     left: "ESM 232 / EDS 230 · Bren School, UC Santa Barbara"
     right: "Built with [Quarto](https://quarto.org)"

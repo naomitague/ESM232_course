@@ -29,6 +29,12 @@ Should we use it? When? How? Why? Why not?
 
 - benefits/costs?
 
+# My experience with AI
+
+- history of coding - from assembler to R
+
+- observations as *Science* editor
+
 ## Some thoughtful papers
 
 Discussion
@@ -45,7 +51,7 @@ High level perspective
 
 Energy Use
 
-- [Masanet on Energy Use](../papers/EM_energy_use.pdf.pdf)
+- [Masanet on Energy Use](../papers/EM_energy_use.pdf)
 
 Broad perspective
 
