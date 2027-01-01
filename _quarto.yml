@@ -46,7 +46,7 @@ project:
     # - lectures_qmd/extra_diffusion.qmd
     # - lectures_qmd/wrap_up.qmd
     # - DiscussionSections/discussion1_Conceptual_Models.qmd
-    # - DiscussionSections/discussion2_informal Sensitivity.qmd
+    # - DiscussionSections/discussion2_informal_sensitivity.qmd
     # - DiscussionSections/discussion3_buildingblocks.qmd
     # - DiscussionSections/discussion4_sensitivity_sobol.qmd
     # - DiscussionSections/discussion5_summarizingdynamic.qmd
@@ -139,7 +139,7 @@ website:
           # - text: "Conceptual models"
           #   href: DiscussionSections/discussion1_Conceptual_Models.qmd
           # - text: "Informal sensitivity"
-          #   href: "DiscussionSections/discussion2_informal Sensitivity.qmd"
+          #   href: "DiscussionSections/discussion2_informal_sensitivity.qmd"
           # - text: "Building blocks"
           #   href: DiscussionSections/discussion3_buildingblocks.qmd
           # - text: "Sobol sensitivity"
