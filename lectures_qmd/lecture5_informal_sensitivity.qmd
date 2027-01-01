@@ -464,4 +464,8 @@ ggarrange(p1, p2)
 
 Real world examples Quiz:
 
-Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - describe how might you define uncertainty/s
+Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - describe how might you define uncertainty
+
+Before next class, review the following R functions and write down any questions you have
+
+solarpv.R, power_gen.R, compute_NPV.R, compute_profit_frompower.R, compute_power_profit.R

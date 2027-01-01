@@ -41,6 +41,7 @@ Run the commands in the terminal, from this folder.
 | Share only the scaffold of a lecture that isn't released | `Rscript share_with_students.R lecture7_sensitivity` |
 | Update the syllabus PDF after editing `syllabus.qmd` | `quarto render syllabus.qmd`, then steps 2 and 3 |
 
+-   **Lectures 11 and 13 are reviewed before class.** Release lecture 11 at the same time as lecture 10, and lecture 13 at the same time as lecture 12, so that students have the full file early.
 -   **Fixed a mistake in something already released?** Repeat steps 2 to 4.
 -   **Changed the schedule?** Update it in both `index.qmd` and `syllabus.qmd`.
 -   **Added a new lecture?** Add it to `_quarto.yml` and `_quarto-all.yml`, in the render list and the menu of each.

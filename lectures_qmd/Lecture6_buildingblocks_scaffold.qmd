@@ -1,0 +1,409 @@
+---
+title: "Multi-Component Models"
+format:
+  revealjs:
+    theme: solarized
+    resources: ["img/"]
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(ggpubr)
+library(here)
+set.seed(232) # same random samples every time we render
+```
+
+# Back to our client
+
+Our client would like to analyze how power generation (and associated profits) would change if they moved from an existing small scale hydroelectric dam to a solar array
+
+- so far we have built (and explored) the solar box
+
+- today we add the hydro and profit boxes, and put it all together
+
+# Building models with blocks
+
+Functions can always embed other functions - and in models the output of one model may be the input to another
+
+- loosely coupled models - output from one becomes input the other, but this step is not necessarily automatic
+- fully coupled - models exchange input and outputs (feedback systems) inside a larger wrapper model (think of it as the *meta* model)
+
+# Modularity
+
+part of building more complex models (loosely or fully coupled) is to break the 'meta' model into pieces/building block
+
+- easier to debug
+
+- easier to substitute
+
+## Example of a loosely coupled model
+
+Generating profit from power generation
+
+Will allow us to compare profits from solar and reservoir power generation
+
+Recall the diagram of our model
+
+```{r out.width="60%", out.height="60%", echo=FALSE}
+knitr::include_graphics(here("lectures_qmd/img/power_comparison_figure.jpeg"))
+```
+
+## Our boxes/submodels {.scrollable}
+
+**Power generation** (pick one)
+
+- *solarpv.R* - solar radiation, panel area, efficiency -> annual electricity
+- *power_gen.R* - reservoir height, flow rate, turbine efficiency -> power
+
+**Profit**
+
+- *compute_profit_frompower.R*
+  - inputs: energy, year (energy was produced in), price, discount rate
+  - outputs: profit for each year, and its net present value
+- it 'calls' another function, *compute_NPV.R*
+  - inputs: value, time, discount rate
+  - output: net present value of something you get in the future
+
+Notice that we can 're-use' the profit function for power from either source
+
+## Why?
+
+Why might we want to do this? What would this model allow us to do?
+
+- Allows us to compare scenarios, accounting for parameter uncertainty
+
+- Illustrates a general workflow
+
+  - design your model - reusing where possible
+  - accounting for parameter uncertainty
+  - graphing to analyze results
+
+# Putting it all together: a wrapper
+
+A **wrapper** is a function whose main job is to run other functions in the right order
+
+- each *box* in the diagram is a function
+- each *arrow* is an output passed along as the next input
+- the wrapper **is** the diagram, in code
+
+## What our wrapper does
+
+*compute_power_profit*
+
+1. pick the power model: `type = "solar"` or `type = "reservoir"`
+2. send its electricity to the profit function (same one for both!)
+3. return mean and annual profit
+    - and mean and annual electricity, if we ask (`elect = TRUE`)
+
+## The wrapper {.scrollable}
+
+```{r showwrapper, eval=FALSE, code=grep("^#'", readLines(here("R/compute_power_profit.R")), invert=TRUE, value=TRUE)}
+```
+
+## Load the pieces {.scrollable}
+
+The submodels, and the wrapper that uses them
+
+```{r wrapper}
+# the two power models (we pick one of these each time we run)
+source(here("R/solarpv.R"))
+source(here("R/power_gen.R"))
+
+# the profit model, and the NPV function that it calls
+source(here("R/compute_NPV.R"))
+source(here("R/compute_profit_frompower.R"))
+
+# the wrapper that connects them
+source(here("R/compute_power_profit.R"))
+```
+
+## Things to notice {.scrollable}
+
+- the wrapper does very little math itself - the submodels do the work
+
+- parameters are *passed through* to the submodel that needs them
+
+- **units have to match where boxes connect**
+  - *power_gen* gives power (W), but profit needs energy (kWh)
+  - so the wrapper needs the *hours* the turbine runs: W / 1000 \* hours
+  - we assume 600 hours per year
+
+- to add wind power, what would you change? What would stay the same?
+
+## Run it once: solar {.scrollable}
+
+Assume the price of energy is \$0.3 /kWh and the discount rate is 4% (the defaults)
+
+```{r onesolar}
+# daily solar radiation data - loads a data frame called sierraczosolar
+load(here("Data/sierraczosolar_clean.rda"))
+
+# run the wrapper with type "solar" and our radiation data, call it solar_run
+# use the defaults for everything else
+
+# look at the result - what is in the list?
+```
+
+## Run it once: reservoir {.scrollable}
+
+Same function, different flag - use the same years, and ask for electricity too
+
+```{r onehydro}
+# get the years from the solar data so that we can compare, call it years
+# (use unique)
+
+# run the wrapper with type "reservoir" for those years, call it hydro_run
+# ask for electricity too (elect = TRUE)
+
+# look at mean profit and mean electricity
+```
+
+Height and flow are the same every year here - so why would annual profit still change?
+
+## Compare our best guesses
+
+```{r quickcompare}
+# look at mean profit for solar and for hydro
+```
+
+Hydro wins? Right?
+
+# Now add uncertainty
+
+We only ran each model once, with one guess for each parameter
+
+## What are we uncertain about? {.scrollable}
+
+**Solar** (same as last class)
+
+- efficiency: normally distributed, mean 0.6, standard deviation 0.1
+- threshold radiation: 20000 kJ/m2, plus or minus 15%
+
+**Reservoir**
+
+In a "real" application we'd have height and flow measurements - here we make them up (think of it as test data)
+
+- height: normally distributed, mean 15m, standard deviation 3.5m
+- flow rate: uniformly distributed between 0.001 and 0.3 m3/s
+- turbine efficiency: uniformly distributed between 0.5 and 0.7
+
+## Sample the parameters {.scrollable}
+
+One row = one model run
+
+```{r samples}
+# decide how many samples, call it nsamples (try 300)
+
+# solar: make a data frame called solar_parms, with one column per parameter
+# column names must match the wrapper's parameter names
+#   eff - normal, mean 0.6, sd 0.1
+#   ethresh - uniform, 20000 plus or minus 15% (17000 to 23000)
+
+# reservoir: same idea, call it hydro_parms
+#   height - normal, mean 15, sd 3.5
+#   flow - uniform, 0.001 to 0.3
+#   Keff - uniform, 0.5 to 0.7
+
+# height can't be negative - fix any values below 0 (use pmax)
+
+# check the first few rows
+```
+
+## Run the wrapper for every row {.scrollable}
+
+*pmap* again - column names match the wrapper's parameter names
+
+```{r runall}
+# run the wrapper for every row of solar_parms, call it solar_results
+# use pmap: parameters that don't change go after the function name
+
+# same for hydro_parms, call it hydro_results
+
+# what did we get? check the length, and the names of the first item
+```
+
+That's the whole coupled model, 600 times
+
+## Pull out mean profit {.scrollable}
+
+One value for each run - add it beside the parameters that made it
+
+```{r means}
+# pull out mean_profit from every run (use map_dbl)
+# and add it as a column to solar_parms, and then to hydro_parms
+
+# check the first few rows
+```
+
+## Compare, taking into account uncertainty {.scrollable}
+
+```{r comparemean, fig.width=8, fig.height=4.5}
+# stack solar_parms and hydro_parms into one data frame called both
+# (use bind_rows, with .id = "etype" to keep track of the power type)
+
+# boxplot of mean profit for each power type
+```
+
+## How might we quantify uncertainty
+
+- look at the spread of net present values
+
+```{r quicksd}
+# mean and standard deviation of mean_profit for each power type
+# (use group_by and summarize)
+```
+
+## And for each year? {.scrollable}
+
+```{r annual, fig.width=10, fig.height=5}
+# pull out annual_profit from every run, and stack by row (use map_dfr)
+# do this for solar and hydro, and combine with bind_rows, call it annual
+
+# boxplot of profit for each year, with fill showing the power type
+```
+
+Why does profit go down over time?
+
+## What we discovered
+
+While hydro profits are a bit higher on average - they are much more uncertain
+
+What would you chose?
+
+What would a manager chose?
+
+If we wanted to reduce uncertainty in hydro profits - what measurements would we make? (or what parameter might we focus on?) How would we figure that out?
+
+## Which parameter matters for hydro? {.scrollable}
+
+```{r hydrosens, fig.width=10, fig.height=4}
+# plot mean profit against each hydro parameter: height, flow, Keff
+
+# put the three plots side by side (use ggarrange)
+```
+
+So what would you measure first?
+
+# Try it with a partner
+
+We considered uncertainty in just a few parameters. Would accounting for uncertainty in price change our analysis? How?
+
+Predict first - then change the code
+
+Hint: you don't need to touch the wrapper
+
+## My answer {.scrollable}
+
+Price is just another column of samples
+
+- say price is somewhere between \$0.2 and \$0.4 /kWh
+
+```{r pricesens}
+# sample price, uniform between 0.2 and 0.4
+
+# add price to the solar and hydro parameters we already have
+# call them solar_price and hydro_price
+# (remove mean_profit first - it isn't an input to the wrapper)
+
+# run the wrapper for every row, and pull out mean profit
+
+# mean and standard deviation for each power type
+# how do they compare with what we had before?
+```
+
+- uncertainty goes up for both - but it matters more for solar
+
+- hydro was already so uncertain (because of flow) that price adds little
+
+# What would you tell our client?
+
+Should they move from hydro to solar?
+
+- what would you recommend - and how sure are you?
+
+- what else would you want to know before deciding?
+
+- what box is missing from our model? (hint: they already have a dam, but not a solar array)
+
+## Workflow ideas
+
+- start with submodel sensitivity analysis
+- hydro - *eff, height, flow rate*
+- solar - *eff, ethresh, solar, PR, area*
+- build multi component model - with a wrapper to run it
+- additional sensitivity analysis (price, discount rate)
+
+Models will often have a data structure (or file) of parameter values to explore
+
+- you could build a function to read this in and run the model for each parameter set
+
+# Summary {.scrollable}
+
+- we built a multi component model to compare profit from two different power sources
+
+- we re-used functions to build out our model, and used a wrapper to put them together
+
+- we included parameter uncertainty analysis to see how that impacted our profit estimates
+
+- we saw how data organization is an important part of informal sensitivity analysis: one row of parameters for each run, with its result beside it
+
+## What you can know about sensitivity before experimenting {.scrollable}
+
+- when transfer function is linear (equation *tells* you what the sensitivity is)
+
+- Imagine that habitat suitability for parrot can be modelled with the following equations, where
+
+$$
+ PS = k_P * P + k_T * T
+$$
+
+- **PS** probability that parrots will be found in a given location
+
+- **P** is mean annual precipitation
+
+- **T** is mean annual temperature
+
+- $k_P$ and $k_T$ are empirically derived coefficients
+
+<span style="color: blue;"> Sensitivity to $k_P$ and $k_T$ will be linear
+
+if $k_P$ is 0.002 and $k_T$ is 0.01 does that mean parrot suitability is more sensitive to temperature than precipitation?
+
+*Yes or No?*
+
+# Sensitivity of the output
+
+Coefficient values - depends on what range in **T** and **P** so its hard to tell just from the coefficients
+
+[*IF*]{style="color: blue;"} **P** and **T** were in the same units (e.g percent deviation from a mean value), then you could use the coefficients to tell you if parrot suitability would be more sensitive to a 10% change in precipitation versus a 10% change in temperature
+
+$$
+ PS = k_P * (P-Pavg)/Pavg + k_T * (T-Tavg)/Tavg
+$$
+
+## Statistics
+
+Regression equations are also models
+
+They are *linear* models
+
+The coefficients and standard error tell you about sensitivity
+
+- larger coefficients = output more sensitive to variation in the "variable"
+
+- smaller standard error = more confidence in coefficient
+
+## When do we need to do sensitivity analysis {.scrollable}
+
+- Looking at the form of the equations in the box (transfer function) often tells you something about sensitivity
+
+- The first derivative of the equation with respect to the parameter IS the sensitivity; so if you can take the derivative you can *know* something about the sensitivity
+
+- BUT if you don't know what's in the box (transfer function) or if it has multiple boxes its difficult to tell
+
+- any equation/transfer function with thresholds (if's, max, min's) hard to tell (you can't differentiate), sometimes parameters may matter sometimes they will not
+
+What do we do then...explore...and
+
+# Assignment 4 {.scrollable}

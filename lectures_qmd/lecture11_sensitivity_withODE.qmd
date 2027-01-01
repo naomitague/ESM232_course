@@ -4,6 +4,8 @@ format: revealjs
 theme: solarized
 resources: ["img/"]
 css: ["slides.css"]
+execute:
+  echo: true
 editor: visual
 ---
 
@@ -13,6 +15,21 @@ library(deSolve)
 library(here)
 library(sensitivity)
 ```
+
+## How today works {.scrollable}
+
+You've already looked through this code - so today we go through it one step at a time, and talk about your questions
+
+For each step
+
+- what goes in, and what comes out?
+- why do we need it?
+- what questions do you have?
+
+**To start**: compare your questions with a partner
+
+- can you answer any of each other's?
+- pick the one you most want us to talk about
 
 ## Sensitivity Analysis of a Differential Equation {.scrollable}
 
@@ -69,15 +86,23 @@ Its useful to turn that summarizing workflow into a function
 
 This one includes a carrying capacity
 
-Step 1 and 2 with population model
+We will go through the workflow one step at a time
 
 Always a good practice to "try" you model on one parameter set *before* trying to run for all parameters
 
-```{r sen}
+## Step 1: The dynamic model {.scrollable}
+
+```{r model}
 source(here("R/dpopgrowth.R"))
 
 dpopgrowth
+```
 
+**Check**: what does this function return - population, or something else?
+
+## Step 2: Sample the parameters {.scrollable}
+
+```{r sen}
 # lets start with sobel
 library(sensitivity)
 
@@ -118,6 +143,8 @@ colnames(sens_P$X) <- c("r", "K")
 head(sens_P$X)
 ```
 
+**Check**: we made 2000 samples - how many parameter sets are in *sens_P\$X*? Why are there more?
+
 ## Running the ODE and summarizing output {.scrollable}
 
 Step 3-6 in workflow
@@ -152,6 +179,8 @@ Create two additional functions that will help us
 
 - always test to make sure it works (good coding practice)
 
+## Step 3: A function to compute metrics {.scrollable}
+
 ```{r sen2}
 # turn computing our metrics into a function
 
@@ -168,12 +197,20 @@ compute_pop_metrics <- function(result, thresh) {
   # return results
   return(list(maxpop = maxpop, threshyear = threshyear))
 }
+```
 
+**Check**: what value do we get for *threshyear* if the population never reaches the threshold? Is that a good choice?
+
+## Step 5: Initial conditions and time {.scrollable}
+
+Then test the model and the metrics on one parameter set (we'll come back to step 4)
+
+```{r testone}
 # Test that it works
 # try it on our first parameter set, and look at when it gets to 100
 # initial population
 Pinitial=10
-# run for 500 days
+# run for 500 years
 simtimes = seq(from=1, to=500, by=5)
 # use the first parameter set (or you could just pick a test value), not the list because ode wants parameters as a list, so name each
 parmtest = list(r=sens_P$X[1,"r"],K=sens_P$X[1,"K"])
@@ -184,12 +221,18 @@ result = ode(y = Pinitial, times = simtimes, func = dpopgrowth, parms = parmtest
 result = data.frame(time=result[,1], P=result[,2])
 # run metrics on results
 compute_pop_metrics(result, 100)
+```
 
+**Check**: why does *ode* need the parameters as a list?
+
+## Step 6: The wrapper {.scrollable}
+
+```{r makewrapper}
 # great but we need to apply the ode and this function for all of our parameters
 
 # define a wrapper function to do everything we need - run solver and compute metrics - and send back results for each parameter
 
-# lets make the threshold 90% of carrying capacity
+# the threshold is an input too (in metricpars), so it is easy to change
 p_wrapper <- function(r, K, Pinitial, simtimes, odefunc, metricfunc, metricpars) {
   
   # create parameter list
@@ -206,8 +249,13 @@ p_wrapper <- function(r, K, Pinitial, simtimes, odefunc, metricfunc, metricpars)
   metrics <- metricfunc(as.data.frame(result), metricpars$thresh)
   return(metrics)
 }
+```
 
+**Check**: find the lines that are the same as our test in step 5. Why are *odefunc* and *metricfunc* inputs?
 
+## Step 6: Test the wrapper {.scrollable}
+
+```{r testwrapper}
 # test with specific r and K values (r=0.01, K=150)
 # set out threshold 
 metricpars = list(thresh=100)
@@ -222,7 +270,9 @@ p_wrapper(r=sens_P$X[1,"r"], K=sens_P$X[1,"K"],
           metricfunc=compute_pop_metrics, metricpars)
 ```
 
-## Next step {.scrollable}
+**Check**: in the first test the threshold year is 10 - does the population really reach 100 in year 10?
+
+## Steps 4 and 6: Run for all parameters {.scrollable}
 
 Run the wrapper for all parameters and look at results
 
@@ -242,13 +292,13 @@ ggplot(tmp, aes(metric, value)) +
   geom_boxplot()+facet_wrap(~metric, scales="free")
 ```
 
-## Compute the sobol indicies for each metric {.scrollable .nostretch}
+**Check**: which object here is the metrics data structure from step 4? What is in each row?
+
+## Steps 7 and 8: Compute the sobol indicies for each metric {.scrollable .nostretch}
 
 - save the *tell* to different objects so you can keep re-using the original sobol object
 
 - look at total effect and first order sensitivity
-
-- Step 7 in workflow
 
 ```{r sen3}
 # sobol can only handle one output at a time  - so we will need to do them separately
@@ -261,7 +311,8 @@ sens_P_threshyear <- sensitivity::tell(sens_P, allres$threshyear)
 rownames(sens_P_threshyear$S) <- c("r", "K")
 sens_P_threshyear$S
 
-# total sensitivity index -note that this partitions the output variance - so values sum to 1
+# total sensitivity index - includes interactions with other parameters
+# so values can sum to more than 1
 rownames(sens_P_threshyear$T) <- c("r", "K")
 sens_P_threshyear$T
 
@@ -272,7 +323,9 @@ ggplot(allresp, aes(K, threshyear, col=r ))+geom_point()+
   labs(y="Year that threshold is reached", x="K")
 ```
 
-## Repeat for Maximum Population Reached {.scrollable}
+**Check**: what is the group of points along the top of the graph?
+
+## Steps 7 and 8: Repeat for Maximum Population Reached {.scrollable}
 
 remember to create a different sens_P object
 
@@ -285,7 +338,7 @@ sens_P_maxpop <- sensitivity::tell(sens_P, allres$maxpop)
 rownames(sens_P_maxpop$S) <- c("r", "K")
 sens_P_maxpop$S
 
-# total sensitivity index -note that this partitions the output variance
+# total sensitivity index - includes interactions
 rownames(sens_P_maxpop$T) <- c("r", "K")
 sens_P_maxpop$T
 
@@ -293,8 +346,10 @@ sens_P_maxpop$T
 # create a data frame
 allresp = as.data.frame(cbind(sens_P$X, allres))
 ggplot(allresp, aes(K, maxpop, col=r ))+geom_point()+
-  labs(y="Year that threshold is reached", x="K")
+  labs(y="Maximum population", x="K")
 ```
+
+**Check**: why is maximum population so much less sensitive to *r* than the threshold year is?
 
 ## Negative sobol first order indices {.scrollable}
 

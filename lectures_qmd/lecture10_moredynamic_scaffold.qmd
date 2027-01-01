@@ -401,3 +401,21 @@ filled.contour(resfast_fixtime$conc, xlab = "time", ylab = "Distance Along Path"
 filled.contour(resfast_fixtime$qin, xlab = "Time", ylab = "Distance", main = "Qin")
 filled.contour(resfast_fixtime$qin - resfast_fixtime$qout, xlab = "Time", ylab = "Distance", main = "Net Transport")
 ```
+
+## Before next class: review the code {.scrollable}
+
+Next class we won't live code. You look at the code first, then we go through it together and talk about your questions
+
+Open [Sensitivity with ODEs](lecture11_sensitivity_withODE.qmd) (*lecture11_sensitivity_withODE.qmd* in the course materials) and save your own copy in the same folder
+
+1)  Read the **Workflow for Sensitivity Analysis** slide - 8 steps
+
+2)  Run the code one chunk at a time, and look at what each one makes (*head*, *str*, *summary*)
+
+3)  For each step, write a short note: what goes in, what comes out, and why we need it
+
+4)  Change one thing and run it again - for example, the threshold from 100 to 150. Predict what will happen first
+
+**Bring to class**: your notes, and at least two questions
+
+It's fine if some of it doesn't make sense yet - that's what we'll talk about

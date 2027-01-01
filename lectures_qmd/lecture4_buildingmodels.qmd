@@ -421,6 +421,6 @@ Before discussion -
 
 - go through **InformalSensitivity.qmd** line by line and write down any questions you have
 
-- notice any potential data issues - and suggest corrections
+notice any potential data issues - and suggest corrections
 
 # Assignment 3

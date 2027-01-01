@@ -1,0 +1,460 @@
+---
+title: "Disturbance, Harvest and Stability with Dynamic Models"
+format: revealjs
+theme: solarized
+resources: ["img/"]
+css: ["slides.css"]
+editor: visual
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(deSolve)
+library(here)
+library(sensitivity)
+```
+
+```{=html}
+<!--
+Lecture 12 (Feb 11). Split from lecture12_13_disturbance.qmd (original in archive/).
+Path: disturbance -> harvest -> stability. Ends by assigning the first part of Lecture 13
+for review, so release Lecture 13 at the same time.
+-->
+```
+
+## Ways to use dynamic models {.scrollable}
+
+Goal: To provide insight into environmental systems, and how they respond to intervention/disturbance/change
+
+-   predict how something we care above will change over space and/or time (*system evolution*)
+
+-   sensitivity analysis of output
+
+    -   output response to variation in inputs/parameters
+    -   quantifying how summary measures respond to variation in inputs/parameters
+
+## Disturbance {.scrollable}
+
+-   Sometimes we are interested in how dynamics of a system (through time or space) are influenced by a force of change
+
+    -   Press - continuous through time; slowly increasing or decreasing
+    -   Pulse - intervals/one-time - could be a shock to the system
+
+Examples?
+
+## Modelling disturbance {.scrollable}
+
+Disturbance is [**exogenous**]{style="color:orange"}, (modelled outside of the model and then input)
+
+Disturbance is integrated into the model [**endogenous**]{style="color:orange"}
+
+## Questions to ask {.scrollable}
+
+[Exogenous or Endogenous implementation]{style="color:orange"}
+
+-   do you care about feedbacks between the system state and disturbance frequency or severity
+    -   fire is a disturbance that influences vegetation; but vegetation influences likelihood of future fire (YES)
+    -   high intensity precipitation (flood events) might be a disturbance; but streamflow response probably doesn't impact likelihood of future high intensity precipitation (NO)
+-   do you have a model of the disturbance
+    -   could you integrate this model into your existing dynamic model
+
+
+
+## Tradeoffs {.scrollable}
+
+Exogenous is easier to implement; and may allow you to use output from another model even if there are feedbacks it might still be useful to see what happens after a disturbance
+
+Endogenous allows for a more complete integration of the disturbance
+
+## Modelling disturbance - an example {.scrollable}
+
+What would a model of forest growth look like if we harvest a forest on a regular basis
+
+Some possible options
+
+
+3.  Disturbance is **exogenous** (outside of the model)
+
+    -   initial conditions (e.g. start with a small forest after harvest and model growth)
+
+4.  Disturbance is integrated into the model **endogenous**
+
+    -   a fixed harvest every year
+
+    -   proportional harvest (% of current stock)
+
+We can build this on a forest growth model
+
+## Lets consider forest growth using our simple growth model {.scrollable}
+
+Modeling carbon growth in a forest
+
+-   r is growth rate
+-   K is maximum carbon capacity of the forest
+
+We can actually re-use our model - if we assume forest growth follows a logistic growth curve (e.g exponential growth towards a carrying capacity)
+
+Let's consider harvesting as **exogenous** first - simply change the starting condition
+
+
+
+## Exogeneous model {.scrollable}
+
+```{r forest, echo=TRUE}
+source(here("R/dpopgrowth.R"))
+
+dpopgrowth
+# set parameters
+forestparms <- list(K = 100, r = 0.2)
+
+# create a time sequence
+tm <- seq(from = 1, to = 100)
+
+# start a small forest
+postfire_initial_carbon <- 2
+
+# watch it grow
+forest <- ode(y = postfire_initial_carbon, times = tm, dpopgrowth, parms = forestparms)
+```
+
+## Exogeneous model - plot {.scrollable}
+
+```{r forestplot, echo=TRUE}
+colnames(forest) <- c("time", "carbon")
+ggplot(as.data.frame(forest), aes(time, carbon)) +
+  geom_line()
+```
+
+# Endogenous Example - Regular Harvest {.scrollable}
+
+Lets consider a regular harvesting of the forest -annual proportional harvest
+
+$$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-harv*biomass$$
+
+How would you change the differential equation to implement this - try it!
+
+-   modify *dpopgrowth*
+
+-   rerun starting with mature conditions (30kgC)
+
+-   harvest 10% of the forest every year
+
+-   run the model for 500 years
+
+-   try changing the harvesting rate to see what happens
+
+## My answer {.scrollable}
+
+We can include harvesting in our forest with a new parameter **harv** (proportional harvesting rate))
+
+I also changed the variable names to be more meaningful
+
+```{r harvest, echo=TRUE}
+# harvest is a proportion of biomass each year
+source(here("R/dharvest.R"))
+dharvest
+
+# try it out
+tm <- seq(from = 1, to = 500)
+Cinitial <- 30
+gps <- list(harv = 0.1, K = 100, r = 0.2)
+res <- ode(Cinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point()
+```
+
+## What does this look like {.scrollable}
+
+```{r harvestplot}
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point()
+```
+
+## How does harvesting rate effect carbon {.scrollable}
+
+Compute trajectories of forest biomass (or carbon) over time - given different harvesting rates
+
+-   create a vector of different harvesting rates that we want to try
+-   write a wrapper function to run our model and extract trajectories
+-   run the wrapper function for our harvesting rates
+-   graph
+
+## My code {.scrollable}
+
+```{r harvest2, echo=TRUE}
+# what if we harvest a a much greater rates
+# lets vary the harvest rates from 0.0 to 0.4
+
+# save all of the trajectories
+# use a wrapper function to just return the carbon trajectories from ODE output
+getcarbon <- function(Cinitial, tm, harv, K, r, hfunc) {
+  # create parameter list for ODE
+  
+  # run ode
+ 
+  # clean up output
+
+  # return just the carbon trajectory
+
+}
+
+# apply this function to all harvest values
+
+# rows are time, columns are carbon for each harvest scenario
+
+# add names based on harvest
+
+# add time
+
+```
+
+## Plot the results {.scrollable}
+
+-   Notice that stable forest carbon changes with harvest rates
+-   Some forests are not stable - (or forest size goes to zero)
+
+```{r harvest2plot, echo=TRUE}
+# put in to a form where we can plot
+
+
+# graph
+
+
+# notice that stable forest value changes with harvest rates
+
+# notes that some forests are not stable - (or forest size goes to zero)
+
+# see this at the beginning - plot the first 10 years
+
+```
+
+## Stability {.scrollable}
+
+Stability analysis investigates how the system state changes, particularly focusing on where the system state 'ends up' over time and what happens when there are small perturbations to the system state
+
+Other examples?
+
+How would you define it?
+
+## A broader measure of stability {.scrollable}
+
+-   persistence
+
+-   cycling doesn't necessarily mean unstable in an ecological sense
+
+-   define stability based on whether or not structure or function stays within expected ranges after a "press" or "pulse" disturbance
+
+-   can define metrics, similar to what we did for estimating performance or sensitivity
+
+-   multiple metrics can be useful
+
+## Examples? {.scrollable}
+
+Ecological systems?
+
+Human systems?
+
+EJ?
+
+## Stability analysis for simple differential equations {.scrollable}
+
+A mathematical approach..
+
+We can look at how the derivative (rate of change) \* under different system states to get a picture of when our system will be stable \* (e.g where small perturbations just bring the system back to a relatively constant state)
+
+One way we can do this WITHOUT solving the differential equation is to look at the derivatives at different values (system states)
+
+-   When the derivative is 0 the system is stable
+
+-   Positive derivatives are growth
+
+-   Negative are decline
+
+We can use derivatives to see whether and when stability will happen
+
+## Harvest as an example {.scrollable}
+
+graph the derivative (how the forest carbon is changing) for different forest carbons (stock/state)
+
+Notice where derivatives are
+
+-   0
+
+-   positive (growing)
+
+-   negative (declining)
+
+Recall these are all for a proportional harvest rate of 4% per year and a growth rate of 0.05, etc
+
+```{r simpleapp}
+source(here("R/dharvest.R"))
+tm <- seq(from = 1, to = 100)
+gps <- list(harv = 0.04, K = 1000, r = 0.05)
+
+# create a vector of current values of carbon
+Ccurr <- data.frame(Ccurr = seq(from = 1, to = 300, by = 5))
+Ccurr$derv <- unlist(Ccurr$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+```
+
+## Plot the derivative for difference "starting points" (forest carbon
+
+)
+
+```{r simpleapp2}
+ggplot(Ccurr, aes(Ccurr, derv)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red") +
+  labs(y = "Derivative\n (Rate of change of forest carbon) \n(kg/C/year)", x = "Current Forest Carbon Stock (kgC)")
+```
+
+## what do you learn from this? {.scrollable}
+
+-   Is there a way to get a stable forest, given our harvest rate and growth rate?
+
+-   what size of forest would you need to *start* from
+
+-   try it
+
+```{r try3}
+# rerun our model with new initial condition that we take from the plot
+tm <- seq(from = 1, to = 100)
+gps <- list(harv = 0.04, K = 1000, r = 0.05)
+
+Cinitial <- 300
+res <- ode(Cinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+
+# look at the results
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "Proportional Harvest of 4%year\n Starting conditions 300kgC")
+```
+
+## Using derivatives to algerbraically find stability {.scrollable}
+
+We can more formally find stability by finding the system state when the derivative is zero
+
+$$  \frac{\partial C}{\partial t} = r*biomass*(1-\frac{biomass}{K})-harv*biomass$$
+
+$$  0 = r*biomass*(1-\frac{biomass}{K})-harv*biomass $$
+
+$$   biomass = K*\frac{r-h}{r} $$
+
+$$ biomass = 1000 * (0.05-0.04)/0.05 = 200 $$
+
+try it
+
+## Parameter and Initial Conditions Interactions {.scrollable}
+
+Stability also reflects other parameters -such as harvest rate
+
+we can also experiment with how stable harvest might change with harvest rate
+
+try repeating above with lower and higher harvest rates
+
+```{r stability2}
+source(here("R/dharvest.R"))
+dharvest
+
+# given some forest characteristics - lets look at derivatives under different harvest rates
+lowHrate <- 0.015
+gps <- list(harv = lowHrate, K = 100, r = 0.05)
+
+# look at the derivative over a range of forest sizes
+
+findstable <- data.frame(Ccurr = seq(from = 1, to = 100, by = 5))
+# notice use of Time=NULL, and map to compute derivative
+# for different values of forest biomass
+findstable$dervHlow <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+ggplot(findstable, aes(Ccurr, dervHlow)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "red") +
+  labs(y = "Derivative\n (Rate of change of forest carbon) (kg/C/year)", x = "Current Forest Carbon Stock (kgC)")
+
+# look at a different harvest rate
+midHrate <- 0.02
+gps <- list(harv = midHrate, K = 100, r = 0.05)
+findstable$dervHmid <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+# try high rate
+highHrate <- 0.05
+gps <- list(harv = highHrate, K = 100, r = 0.05)
+findstable$dervHhigh <- unlist(findstable$Ccurr %>% map(~ dharvest(parms = gps, Time = NULL, biomass = .x)))
+
+
+# plot them all together
+tmp <- gather(findstable, key = "HarvestRate", value = "value", -Ccurr)
+ggplot(tmp, aes(Ccurr, value, color = HarvestRate)) +
+  geom_point() +
+  geom_hline(yintercept = 0, col = "black") +
+  labs(x = "Forest Biomass (kgC)", y = "Forest Growth Rate (kgC/year)")
+
+# notice how with higher harvest rates the stable population will be lower
+```
+
+## Stability in changing systems - just looking at dervatives {.scrollable}
+
+Knowing the stability can help you understand the dynamics of the system
+
+If we start with a Forest Carbon of 50 and low harvest rate what will happen
+
+If we start with a Forest Carbon of 50 and a high harvest rate what will happen
+
+Try it to find out if you are right
+
+```{r  check}
+tm <- seq(from = 1, to = 500)
+gps <- list(harv = lowHrate, K = 100, r = 0.05)
+Pinitial <- 50
+res <- ode(Pinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "low harvest rate")
+
+
+
+
+gps <- list(harv = highHrate, K = 100, r = 0.05)
+Pinitial <- 50
+res <- ode(Pinitial, tm, dharvest, gps)
+colnames(res) <- c("time", "carbon")
+ggplot(as.data.frame(res), aes(time, carbon)) +
+  geom_point() +
+  labs(y = "Forest Biomass (kgC)", x = "Year", title = "High Harvest Rate")
+```
+
+## Parameter Interactions {.scrollable}
+
+How do different harvest rates interact with different growth rates and carrying capacity?
+
+Common "type" of question - how does disturbance interact with the properties (parameters) of the system?
+
+Explore on your own
+
+Try different combination of growth, carrying capacity and harvest rates...
+
+-   Notice how carbon growth changes...
+-   What does stability mean -
+-   Can you find parameter sets that lead to a stable non-zero forest
+
+## Before next class: review the code {.scrollable}
+
+As we did for sensitivity with ODEs, you look at the code first, then we go through it together and talk about your questions
+
+Open [Harvest Sensitivity, Complexity and Shocks](lecture13_harvest_sensitivity.qmd) (*lecture13_harvest_sensitivity.qmd* in the course materials) and save your own copy in the same folder
+
+1)  Review from the beginning **up to the "Adding complexity" slide** - you can stop there
+
+2)  Run the code one chunk at a time, and look at what each one makes (*head*, *str*, *summary*)
+
+3)  For each step, write a short note: what goes in, what comes out, and why we need it
+
+4)  Compare with the population example from last class: what is the same, and what had to change?
+
+5)  Change one thing and run it again - for example, the range of harvest rates. Predict what will happen first
+
+**Bring to class**: your notes, and at least two questions

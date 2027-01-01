@@ -1,0 +1,367 @@
+---
+title: "Informal Sensitivity Analysis"
+format:
+  revealjs:
+    theme: solarized
+    resources: ["img/"]
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+
+library(purrr)
+
+library(ggpubr)
+
+library(here)
+```
+
+## What we are learning so far {.scrollable}
+
+How to find the "right" tool for the job
+
+- The importance of establishing a goal and a conceptual model - because all models are simplifications of reality
+
+- Identify model types - helps you to find the "right" tool for your question (we will expand on this)
+
+- Two parts - does it answer your question (conceptual model fit) and does it perform well enough
+
+- Basics of building your own model - modular, functions, inputs/outputs/parameters
+
+  - some parameters impact model transfer function, other I/O formatting
+
+## Where we are in the big picture {.nostretch}
+
+:::::: columns
+::: {.column width="60%"}
+![](img/power_comparison_solar.png){width="100%"}
+:::
+
+:::: {.column width="40%"}
+::: {style="font-size: 0.85em;"}
+Our client wants to compare power (and profits) from their dam with a solar array
+
+- **Last class**: built the solar box, and varied one parameter (*eff*)
+
+- **Today**: graph those results, then vary more than one parameter
+
+- **Next**: add the hydro and profit boxes, and put it all together
+:::
+::::
+::::::
+
+## This week
+
+- before we get to formal sensitivity analysis
+
+  - a bit more practice on data manipulation as part of sensitivity analysis
+  - building models - making slightly more complex models by adding 'boxes' or submodels
+
+## Recall: varying one parameter {.scrollable}
+
+Last class we ran the solar model for 20 values of efficiency, and put the annual results in a data frame
+
+```{r recap, echo=TRUE}
+source(here("R/solarpv.R"))
+load(here("Data/sierraczosolar_clean.rda"))
+
+# sample efficiency
+eff <- rnorm(mean = 0.6, sd = 0.1, n = 20)
+
+# run the model for each value
+site2 <- eff %>%
+  map(~ solarpv(
+    area = 0.1, solar = sierraczosolar, eunits = "kWhr",
+    g = FALSE, etype = "direct", eff = .x
+  ))
+
+# extract annual electricity
+tmp <- map_dfr(site2, `[`, c("annual"))
+site2df <- data.frame(year = tmp$annual$year, elect = tmp$annual$elect)
+head(site2df)
+```
+
+## Looking at results from informal sensitivity analysis {.scrollable}
+
+- [Box plots or Violin Plots of Model Output (where box shows effect of parameter uncertainty)]{style="color: green;"}
+
+WHY: To see how big the range of output might be relative to "uncertain" parameter range
+
+- [Plot Response against parameter value]{style="color: green;"}
+
+WHY: To see how the parameter influences the results
+
+- [Average across parameter uncertainty]{style="color: green;"}
+
+WHY: If you want the one number that is the "best guess" given uncertainty
+
+## Variation in annual electricity due to parameter uncertainty {.scrollable .nostretch}
+
+- boxplot
+- just need all the annual electricity by year
+
+```{r sen2, eval=T, echo=TRUE}
+# boxplot of annual electricity for each year, using site2df
+# (group = year gives one box per year)
+```
+
+## Add an average or median line
+
+**Why?**
+
+- Summarizes parameter uncertainty\
+- Highlights interannual trends\
+- Easier comparison across years
+
+## Plot {.scrollable .nostretch}
+
+```{r sen2b,  eval=TRUE, echo=TRUE}
+# we also might want an average across parameter uncertainty
+# compute mean elect for each year, call it site2_average
+# (use group_by and summarize)
+
+# now add this to the plot as a line (geom_line)
+# note that we remove the grouping by using group=1
+```
+
+## How does efficiency impact mean annual electricity estimate {.scrollable}
+
+- Data structure with *eff* and mean annual electricity
+- X-Y plots
+
+Organize the data
+
+```{r sene, eval=T, echo=TRUE}
+# we could also plot how the mean annual electricity varies with efficiency (eff from above)
+# look at the first item in site2
+
+# extract "mean" from each run (use map_df)
+
+# combine with eff in a data frame, call it site2_mean
+```
+
+## Plot {.scrollable}
+
+- how variable is the model output given parameter variation
+- how does the variation in parameter impact model output
+
+```{r sene2, eval=T, echo=TRUE}
+# how variable is mean electricity? (boxplot)
+
+# or to see what the sensitivity looks like
+# plot mean electricity against eff
+
+# my best guess - average across parameter uncertainty
+```
+
+# Sensitivity and Uncertainty
+
+- **Sensitivity analysis** is a way to explore how model outputs change when inputs or parameters are varied
+- **Uncertainty analysis** is a way to quantify the uncertainty in model outputs due to uncertainty in inputs or parameters
+
+Sensitivity is more general - and the first step in uncertainty analysis, but also useful for answering model questions - is exposure to pollutants sensitivity to changes in climate inputs
+
+# Informal Sensitivity - Learning Goals
+
+- comfortable varying parameters and playing with models
+- using models for understanding (by varying parameters)
+- practice building simple models
+- practice generating data structures for model output
+- practice graphing model output to explore sensitivity
+
+Learn to "play" with models
+
+## Combined sensitivity analysis
+
+Two main classes of sensitivity analysis
+
+[global:]{style="color:orange;"} simultaneously vary all parameters over possible ranges
+
+[local one at a time:]{style="color:orange;"}hold all other parameters content and then vary one parameter at a time
+
+Global is preferred where possible because it accounts for parameter interactions
+
+## Combined sensitivity analysis - example
+
+- *eff*
+
+- *ethresh*
+
+Sample from both of them - each time we run the model we vary both of the parameters at the same time
+
+Then create plots to show the impact of parameter uncertainty
+
+## Combined parameter sensitivity
+
+Two possible approaches
+
+- *for*
+- *pmap* from purrr (when you want to vary more than one input to the model)
+
+## Ways of expressing variation/uncertainty {.scrollable}
+
+- sometimes we think of uncertainty as a range of possible values (min, max), where possibility is defined by physics or expert knowledge
+
+- snow albedo can't be greater than 1;
+
+- can't have negative efficiency;
+
+- tree height limited by hydraulics
+
+- solar arrays with efficiency less than some value are not marketable
+
+- sometimes we know something about the distribution because we have measurements e.g., efficiency of solar panels measured in lab or field tests; we can use mean and standard deviation to define a normal distribution
+
+- sometimes we think of uncertainty as percent deviation from our best guess e.g., we think efficiency is 0.2 but could be ±15%
+
+## Example using *pmap* {.scrollable}
+
+Lets look at
+
+- 15% deviation in **ethresh**
+
+- normal distribution for **eff**
+
+Lets look at a larger array 20 m2
+
+```{r secondsensitivity, echo=TRUE}
+source(here("R/solarpv.R"))
+
+# read in R formatted data
+load(here("Data/sierraczosolar_clean.rda"))
+
+# generate samples for both parameters
+# decide on number of samples, call it nsamples (try 300)
+
+# ethresh: uniform, base value of 20000 plus or minus 15%
+
+# eff: normal, mean 0.6, standard deviation 0.1
+
+# put samples together in a data frame, call it parms
+# column names must match the parameter names in solarpv
+
+# use pmap to run solarpv for each row of parms, call it results
+# takes function name and then names of all parameters that don't change
+# (area = 20, units of kWhr, direct radiation only, no graph)
+
+# look at the first result, and how many there are
+
+# now we can extract mean from the list as above, call it mean_elect
+
+# and we can add the parameter values for each run
+```
+
+## Looking at results {.scrollable}
+
+Lets start with mean annual electricity
+
+We want to look at:
+
+1)  uncertainty in output due to both parameters
+2)  how each parameter influences the results
+
+# Try it with a partner
+
+- make a graphs to show how the sensitivity of mean annual electricity to each parameters
+
+- make a graph of the uncertainty in mean annual electricity (just care about uncertainty)
+
+## My answers {.scrollable .nostretch}
+
+```{r plot_sensitivity, echo=TRUE}
+# plot mean electricity against ethresh, with eff as the color
+
+# now switch - plot against eff, with ethresh as the color
+
+# now total uncertainty, due to both parameters (geom_violin and geom_jitter)
+
+# or simpler boxplot
+```
+
+What does looking at these graphs tell you?
+
+Is variation due to years big or small relative to parameter uncertainty?
+
+## Interannual Variation {.scrollable}
+
+There is **uncertainty** in annual electricity due to both parameters and variation across years **sensitivity** to climate
+
+For complex model outputs and multiple parameters, data structures for analysis and visualization can be tricky - two useful options
+
+1.  Reduce output dimensionality - summarize output e.g mean annual electricity - one value per parameter set
+
+2.  To deal with multiple parameter, add a "key" to identify parameter set - e.g. run number .e.g we will use a parameter id to do this
+
+```{r annual_uncertainty, echo=TRUE}
+# extract annual from results
+# note use of .id to create parm_id so we can link back to parameters
+# (use map_df with .id = "parm_id")
+
+# turn into a data frame and clean up column names, call it solar_annual_elect
+# (use unnest, and make sure year and elect are numeric)
+
+# plot total uncertainty due to both parameters, for each year (boxplot)
+
+# now we can link with parameters
+# add parm_id to parms - remember that pmap would have used the order in parms
+# lets make it character so it matches data type of solar_annual_elect$parm_id
+
+# now we can join (left_join by parm_id), call it solar_annual_elect2
+
+# plot sensitivity to one parameter across years - color by eff
+
+# or look at each year - plot elect against eff (facet_wrap by year)
+```
+
+# Data structure and Data Manipulation
+
+being able to create data structures to do what you want with model output
+
+## Sensitivity to two different parameters
+
+- note how one parameter *eff* overshadows the response to *ethresh*
+
+- note the linear response to *eff*
+
+## Additional notes {.scrollable}
+
+Using a *For* Loop for sensitivity analysis
+
+```{r yearsensitivity, echo=TRUE}
+# using a for loop
+# start by creating a data structures to hold results, separate
+# for scenario mean and annual values
+
+# for the mean, a vector with one value for each sample (fill with NA)
+
+# for annual we need rows as years, columns for samples
+
+# loop through the samples
+#   run solarpv with ethresh and eff from row i of parms
+#   save annual and mean electricity from that run
+
+# plot mean electricity against eff, with ethresh as the color
+
+# annual results: use pivot_longer, then a boxplot for each year
+```
+
+```{r}
+# put the total uncertainty plot and the sensitivity plot side by side (use ggarrange)
+```
+
+## Expanding on Sensitivity Analysis {.scrollable}
+
+- why this is useful
+- two contexts
+  - variation in parameters as a scenario
+  - variation in parameter is uncertainty
+
+Real world examples Quiz:
+
+Think of a research question, and imagine you are using a model to answer it - you don't have to know the details of the model - but think of a parameter that you might want to vary to see how it influences model outputs- Note if its due to uncertainty in that parameter or because you are exploring scenarios - describe how might you define uncertainty
+
+Before next class, review the following R functions and write down any questions you have
+
+solarpv.R, power_gen.R, compute_NPV.R, compute_profit_frompower.R, compute_power_profit.R

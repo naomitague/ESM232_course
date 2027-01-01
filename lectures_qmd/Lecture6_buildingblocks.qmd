@@ -101,15 +101,20 @@ A **wrapper** is a function whose main job is to run other functions in the righ
 ```{r showwrapper, eval=FALSE, code=grep("^#'", readLines(here("R/compute_power_profit.R")), invert=TRUE, value=TRUE)}
 ```
 
-## Load the pieces
+## Load the pieces {.scrollable}
 
 The submodels, and the wrapper that uses them
 
 ```{r wrapper}
+# the two power models (we pick one of these each time we run)
 source(here("R/solarpv.R"))
 source(here("R/power_gen.R"))
+
+# the profit model, and the NPV function that it calls
 source(here("R/compute_NPV.R"))
 source(here("R/compute_profit_frompower.R"))
+
+# the wrapper that connects them
 source(here("R/compute_power_profit.R"))
 ```
 
@@ -131,26 +136,35 @@ source(here("R/compute_power_profit.R"))
 Assume the price of energy is \$0.3 /kWh and the discount rate is 4% (the defaults)
 
 ```{r onesolar}
+# daily solar radiation data - loads a data frame called sierraczosolar
 load(here("Data/sierraczosolar_clean.rda"))
 
+# type picks the power model, solar is the input data that model needs
+# everything else (area, eff, ethresh, price, discount) uses the defaults
 solar_run <- compute_power_profit(type = "solar", solar = sierraczosolar)
 
+# result is a list: mean_profit (one number)
+# and annual_profit (data frame with one row per year)
 solar_run
 ```
 
-## Run it once: reservoir
+## Run it once: reservoir {.scrollable}
 
 Same function, different flag - use the same years, and ask for electricity too
 
 ```{r onehydro}
+# the reservoir model has no climate data, so we tell it which years to run
+# use the years from the solar data so that we can compare
 years <- unique(sierraczosolar$year)
 
+# elect = TRUE adds electricity to the list that is returned
 hydro_run <- compute_power_profit(
   type = "reservoir", years = years, elect = TRUE
 )
 
-hydro_run$mean_profit
-hydro_run$mean_elect
+# use $ to pull out one item from the list
+hydro_run$mean_profit # $/yr
+hydro_run$mean_elect # kWh/yr
 ```
 
 Height and flow are the same every year here - so why would annual profit still change?
@@ -158,6 +172,7 @@ Height and flow are the same every year here - so why would annual profit still 
 ## Compare our best guesses
 
 ```{r quickcompare}
+# same units for both ($/yr, net present value) so we can compare directly
 solar_run$mean_profit
 hydro_run$mean_profit
 ```
@@ -183,63 +198,85 @@ In a "real" application we'd have height and flow measurements - here we make th
 - flow rate: uniformly distributed between 0.001 and 0.3 m3/s
 - turbine efficiency: uniformly distributed between 0.5 and 0.7
 
-## Sample the parameters
+## Sample the parameters {.scrollable}
 
 One row = one model run
 
 ```{r samples}
+# how many times to run each model
 nsamples <- 300
 
+# solar: one column for each uncertain parameter
+# column names must match the wrapper's parameter names
 solar_parms <- data.frame(
   eff = rnorm(nsamples, mean = 0.6, sd = 0.1),
-  ethresh = runif(nsamples, min = 17000, max = 23000)
+  ethresh = runif(nsamples, min = 17000, max = 23000) # 20000 +/- 15%
 )
 
+# reservoir: same idea, different parameters
 hydro_parms <- data.frame(
   height = rnorm(nsamples, mean = 15, sd = 3.5),
   flow = runif(nsamples, min = 0.001, max = 0.3),
   Keff = runif(nsamples, min = 0.5, max = 0.7)
 )
 
-# check - height can't be negative
+# a normal distribution can give negative values, but height can't be negative
+# pmax compares each value with 0 and keeps the larger one
 hydro_parms$height <- pmax(hydro_parms$height, 0)
 
+# check: each row is one set of parameters
 head(hydro_parms, 3)
 ```
 
-## Run the wrapper for every row
+## Run the wrapper for every row {.scrollable}
 
 *pmap* again - column names match the wrapper's parameter names
 
 ```{r runall}
+# pmap goes through solar_parms one row at a time
+# and runs the wrapper with that row's eff and ethresh
+# type and solar are the same for every run, so they go after the function name
 solar_results <- pmap(solar_parms, compute_power_profit,
   type = "solar", solar = sierraczosolar
 )
 
+# same for the reservoir: height, flow and Keff come from each row
 hydro_results <- pmap(hydro_parms, compute_power_profit,
   type = "reservoir", years = years
 )
+
+# we get a list with one item per run
+# and each item is itself a list (mean_profit, annual_profit)
+length(solar_results)
+names(solar_results[[1]])
 ```
 
 That's the whole coupled model, 600 times
 
-## Pull out mean profit
+## Pull out mean profit {.scrollable}
 
 One value for each run - add it beside the parameters that made it
 
 ```{r means}
+# map_dbl goes through the list of runs, pulls out the item called "mean_profit"
+# and returns a vector of numbers (dbl) - one for each run
+# results are in the same order as the rows, so we can add them as a column
 solar_parms$mean_profit <- map_dbl(solar_results, "mean_profit")
 hydro_parms$mean_profit <- map_dbl(hydro_results, "mean_profit")
 
+# now each row has the parameters and the profit they gave us
 head(hydro_parms, 3)
 ```
 
-## Compare, taking into account uncertainty
+## Compare, taking into account uncertainty {.scrollable}
 
 ```{r comparemean, fig.width=8, fig.height=4.5}
 #| code-fold: true
+# stack the two data frames, .id adds a column (etype) with the names we give
+# columns that only one of them has (e.g. flow) are filled with NA for the other
 both <- bind_rows(Solar = solar_parms, Hydro = hydro_parms, .id = "etype")
 
+# one box for each power type - the spread is due to parameter uncertainty
 ggplot(both, aes(etype, mean_profit, fill = etype)) +
   geom_boxplot(show.legend = FALSE) +
   scale_fill_manual(values = c(Hydro = "blue", Solar = "orange")) +
@@ -251,20 +288,25 @@ ggplot(both, aes(etype, mean_profit, fill = etype)) +
 - look at the spread of net present values
 
 ```{r quicksd}
+# mean is our best guess, sd tells us how uncertain that guess is
 both %>%
   group_by(etype) %>%
   summarize(mean = mean(mean_profit), sd = sd(mean_profit))
 ```
 
-## And for each year?
+## And for each year? {.scrollable}
 
 ```{r annual, fig.width=10, fig.height=5}
 #| code-fold: true
+# annual_profit is a data frame (year, profit) for each run
+# map_dfr pulls it out of every run, and stacks them by row
+# then bind_rows stacks solar and hydro, as we did for mean profit
 annual <- bind_rows(
   Solar = map_dfr(solar_results, "annual_profit"),
   Hydro = map_dfr(hydro_results, "annual_profit"), .id = "etype"
 )
 
+# as.factor(year) so that we get a separate pair of boxes for each year
 ggplot(annual, aes(as.factor(year), profit, fill = etype)) +
   geom_boxplot() +
   scale_fill_manual(values = c(Hydro = "blue", Solar = "orange")) +
@@ -283,16 +325,21 @@ What would a manager chose?
 
 If we wanted to reduce uncertainty in hydro profits - what measurements would we make? (or what parameter might we focus on?) How would we figure that out?
 
-## Which parameter matters for hydro?
+## Which parameter matters for hydro? {.scrollable}
 
 ```{r hydrosens, fig.width=10, fig.height=4}
 #| code-fold: true
+# plot profit against each parameter - each point is one model run
+# a clear pattern means profit is sensitive to that parameter
+# a cloud of points means other parameters matter more
 p1 <- ggplot(hydro_parms, aes(height, mean_profit)) + geom_point() +
   labs(x = "Height (m)", y = "Mean annual profit ($)")
 p2 <- ggplot(hydro_parms, aes(flow, mean_profit)) + geom_point() +
   labs(x = "Flow (m3/s)", y = "")
 p3 <- ggplot(hydro_parms, aes(Keff, mean_profit)) + geom_point() +
   labs(x = "Turbine efficiency", y = "")
+
+# put the three plots side by side
 ggarrange(p1, p2, p3, nrow = 1)
 ```
 
@@ -313,11 +360,17 @@ Price is just another column of samples
 - say price is somewhere between \$0.2 and \$0.4 /kWh
 
 ```{r pricesens}
+# sample price - use the same prices for solar and hydro
+# so that differences between them are not due to price
 price <- runif(nsamples, min = 0.2, max = 0.4)
 
+# add price to the parameters we already sampled
+# select keeps only the parameters: pmap would send mean_profit
+# to the wrapper too, and give an error because it isn't an input
 solar_price <- select(solar_parms, eff, ethresh) %>% mutate(price)
 hydro_price <- select(hydro_parms, height, flow, Keff) %>% mutate(price)
 
+# run the wrapper for every row, and pull out mean profit in one step
 solar_price$mean_profit <- pmap(solar_price, compute_power_profit,
   type = "solar", solar = sierraczosolar
 ) %>% map_dbl("mean_profit")
@@ -326,6 +379,7 @@ hydro_price$mean_profit <- pmap(hydro_price, compute_power_profit,
   type = "reservoir", years = years
 ) %>% map_dbl("mean_profit")
 
+# compare with the mean and sd we had before price was uncertain
 bind_rows(Solar = solar_price, Hydro = hydro_price, .id = "etype") %>%
   group_by(etype) %>%
   summarize(mean = mean(mean_profit), sd = sd(mean_profit))

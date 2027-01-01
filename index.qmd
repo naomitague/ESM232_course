@@ -71,8 +71,8 @@ Full lectures (Quarto files you can add notes to), scaffolds to fill in during c
 | 3    | Informal sensitivity analysis            | Multi-component models      | Building blocks        |
 | 4    | Formal sensitivity analysis (Sobol)      | AI for sensitivity analysis | Sobol sensitivity      |
 | 5    | Dynamic models: analytical solutions     | Dynamic models: ODE solver  | Output summary         |
-| 6    | Sensitivity with dynamic models          | Disturbance and harvest     | Free                   |
-| 7    | Stability and changing systems           | Two variables and stability | Two-variable stability |
+| 6    | Sensitivity with dynamic models          | Disturbance, harvest and stability | Free                   |
+| 7    | Harvest sensitivity, complexity, shocks  | Two variables and stability | Two-variable stability |
 | 8    | Multi-component models at scale: RHESSys | What makes a good model     | Free                   |
 | 9    | Calibration and uncertainty              | Guest lecture               | Calibration            |
 | 10   | Optimization                             | Return to the big picture   |                        |
