@@ -408,6 +408,12 @@ filled.contour(resfast_fixtime$qin, xlab = "Time", ylab = "Distance", main = "Qi
 filled.contour(resfast_fixtime$qin - resfast_fixtime$qout, xlab = "Time", ylab = "Distance", main = "Net Transport")
 ```
 
+
+## Diffuse Summary MEtric
+
+If we were going to do sensitivity analysis of the diffusion model and wanted to summarize results in a single metric, what metric might we use (e.g how might you turn the graph into a single meaningful number that would be relevant to environmental management 
+
+
 ## Before next class: review the code {.scrollable}
 
 Next class we won't live code. You look at the code first, then we go through it together and talk about your questions

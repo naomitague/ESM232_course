@@ -17,7 +17,7 @@ library(here)
 
 ## Return to big picture {.scrollable}
 
--   the question that you want your model to answer, and the conceptual model of what needs to be included, determines the type of model you need
+- the question that you want your model to answer, and the conceptual model of what needs to be included, determines the type of model you need
 
 ## Model Types {.scrollable}
 
@@ -43,13 +43,13 @@ Modeling disease through time
 
 ## Spatial models that interact - similar to dynamic {.scrollable}
 
--   Key idea is dependency from one point in time/space to the next!
+- Key idea is dependency from one point in time/space to the next!
 
--   This implies a differential/difference equation to describe the process/transfer function
+- This implies a differential/difference equation to describe the process/transfer function
 
 **Spatially distributed** - model is applied to different “patches” in space
 
--   spatial units are independent
+- spatial units are independent
 
 ## Spatial models that interact - similar to dynamic {.scrollable}
 
@@ -59,8 +59,8 @@ Modeling disease through time
 
 Dynamic modeling is common in environmental problems solving
 
--   Similar issues: what happens at one place, depends on neighbors;
--   what happens at one time; depends on previous time -
+- Similar issues: what happens at one place, depends on neighbors;
+- what happens at one time; depends on previous time -
 
 Space - two way; Time is usually one-way
 
@@ -70,8 +70,8 @@ Dynamic system modeling - quickly becomes complex (Engineering degrees spend a l
 
 Many environmental problems and questions can be related to
 
--   Diffusion
--   Population
+- Diffusion
+- Population
 
 Both often require dynamics models; and both often require thinking about dynamics in space and in time
 
@@ -79,19 +79,19 @@ Both often require dynamics models; and both often require thinking about dynami
 
 Some useful terminology
 
--   **stocks** - variables that evolve over time
--   **flows** - transfers between variables or from the system
--   **parameters** - values that controls the relationship between stocks and flows
--   **sink** - something that absorbs flows
--   **source** - something that generates flows
+- **stocks** - variables that evolve over time
+- **flows** - transfers between variables or from the system
+- **parameters** - values that controls the relationship between stocks and flows
+- **sink** - something that absorbs flows
+- **source** - something that generates flows
 
 ## More terminology {.scrollable}
 
--   **System state**: value of all variables need to describe the "entity that evolves through time" at a particular point in time
-    -   usually think of these as stores (soil moisture, bank account balance, number of individuals in a particular age class)
--   **State-space**: description of the entity may require multiple variables - for a watershed this could be soil moisture, water currently in dam and water stored in trees, and for each "grid" in a watershed)
--   **State-space trajectories**: how the system state evolves through time
--   **Initial conditions**: values to describe the system state at the beginning
+- **System state**: value of all variables need to describe the "entity that evolves through time" at a particular point in time
+  - usually think of these as stores (soil moisture, bank account balance, number of individuals in a particular age class)
+- **State-space**: description of the entity may require multiple variables - for a watershed this could be soil moisture, water currently in dam and water stored in trees, and for each "grid" in a watershed)
+- **State-space trajectories**: how the system state evolves through time
+- **Initial conditions**: values to describe the system state at the beginning
 
 ## Examples - note the feedback loops (time dependency) {.scrollable}
 
@@ -103,17 +103,17 @@ Some useful terminology
 
 ## Feekback is a key feature of dynamic models {.scrollable}
 
--   dynamic systems often have *feedback* loops
-    -   positive
-    -   negative
--   feedbacks often lead to non-linear responses
-    -   think "runaway" growth
+- dynamic systems often have *feedback* loops
+  - positive
+  - negative
+- feedbacks often lead to non-linear responses
+  - think "runaway" growth
 
 ## Discrete vs Continuous models {.scrollable}
 
--   do we break time/space in to "chunks" *discrete*
+- do we break time/space in to "chunks" *discrete*
 
--   or think of time/space as a stream. *continuous*
+- or think of time/space as a stream. *continuous*
 
 **Discrete** might be modeling something that occurs once every period; water withdrawls, tax revenues
 
@@ -127,26 +127,26 @@ Often it depends on how you look at the system -
 
 Initial conditions
 
--   to model how something evolves over space and time
-    -   you need to know where it starts from
+- to model how something evolves over space and time
+  - you need to know where it starts from
 
-    -   setting initial conditions is usually part of dynamic modellinng
+  - setting initial conditions is usually part of dynamic modellinng
 
 Boundary Value Problems
 
--   especially for spatial dynamic models sometimes initial conditions are provided values at "end points"
+- especially for spatial dynamic models sometimes initial conditions are provided values at "end points"
 
 ## Stability {.scrollable}
 
 Dynamic systems may lead to *unstable* or *stable* or *cyclic* states over time
 
--   **stable**...output converges to a particular over time, or for *cyclic* a repeated patterns of values
+- **stable**...output converges to a particular over time, or for *cyclic* a repeated patterns of values
 
--   **unstable** ...grows to infinity
+- **unstable** ...grows to infinity
 
--   *chaotic* ..highly sensitive to initial conditions
+- *chaotic* ..highly sensitive to initial conditions
 
--   for the same dynamic systems whether you are stable can change with parameters and initial conditions
+- for the same dynamic systems whether you are stable can change with parameters and initial conditions
 
 ## Partner Exercise
 
@@ -154,11 +154,11 @@ Discuss examples of dynamic systems \* spatial interaction \* temporal interacti
 
 Think of a model where you might have a multi-dimensional system state
 
--   what variables would define the state-space
+- what variables would define the state-space
 
--   what would control the evolution of the state-space
+- what would control the evolution of the state-space
 
--   what would be the initial conditions
+- what would be the initial conditions
 
 Add your answer to the Quiz
 
@@ -166,20 +166,20 @@ Add your answer to the Quiz
 
 Exponential Growth - Simple Dynamic System
 
--   *r* rate of growth(change) 
--   *P* population(density)
+- *r* rate of growth(change)
+- *P* population(density)
 
 Differential equation - $dP$ / $dt$ = $rP$
 
 ## Exponential Growth - Simple Dynamic System {.scrollable}
 
--   differential equation
+- differential equation
 
 $dP$ / $dt$ = $rP$
 
--   an analytic solution exists so we can write Population as a function of time by integrating both sides
+- an analytic solution exists so we can write Population as a function of time by integrating both sides
 
--   $P = PO * exp(rt)$
+- $P = PO * exp(rt)$
 
 This is a regular input-output function - that gives population after some time t
 
@@ -212,15 +212,15 @@ ggplot(Ptime, aes(years, P)) +
 
 We want the value of the dependent variation (population) over a range of values for independent variable (time)
 
--   We know how dependent variable is changing (that's the differential equation)
+- We know how dependent variable is changing (that's the differential equation)
 
 $dP / dt = rP$
 
--   For each P we can approximate the next P after a small time period
+- For each P we can approximate the next P after a small time period
 
--   $P_{t+1} = P + dP / dt *  Timestep$
+- $P_{t+1} = P + dP / dt *  Timestep$
 
--   But as P changes $dP /dt$ changes so we have to keep time step small (really small if possible)
+- But as P changes $dP /dt$ changes so we have to keep time step small (really small if possible)
 
 ## Implementing Dynamic Models in R {.scrollable}
 
@@ -264,8 +264,8 @@ ggplot(pdyn, aes(pops, pchange)) +
   geom_point(col = "green", size = 1.5)
 ```
 
--   why is this a straight line?
--   how many new individuals are born at each population level
+- why is this a straight line?
+- how many new individuals are born at each population level
 
 ## Integration {.scrollable}
 
@@ -275,26 +275,26 @@ Two options
 
 1)  explicit solution to differential equation is known; e.g. you can integrate both sides of the equation!
 
--   we did this above - $P = PO * exp(rt)$ coded in *exppop.R*
--   you can get the answer exactly and quickly this way
+- we did this above - $P = PO * exp(rt)$ coded in *exppop.R*
+- you can get the answer exactly and quickly this way
 
 2)  not integrable
 
--   must be solved by iteration; this is what we do when we can't integrate both sides
+- must be solved by iteration; this is what we do when we can't integrate both sides
 
 # Example {.scrollable}
 
 Continue looking at our rabbit population but we can't solve it..
 
--   iterate through time
+- iterate through time
 
--   calculate rate of change at initial conditions (e.g value of differential equation for initial conditions)
+- calculate rate of change at initial conditions (e.g value of differential equation for initial conditions)
 
--   add that value to initial conditions, to create state at time t + 1
+- add that value to initial conditions, to create state at time t + 1
 
--   re-calculate rate of change (e.g value of differential equation for state at time t+1)
+- re-calculate rate of change (e.g value of differential equation for state at time t+1)
 
--   keep doing this
+- keep doing this
 
 Key questions is how much of a "jump" in t do we do
 
@@ -372,11 +372,11 @@ ggplot(tmp, aes(time, P, col = Ptype)) +
 
 ## Summary of what we've done
 
--   exppop - analytical solutions to population differential equation
+- exppop - analytical solutions to population differential equation
 
--   discrete_logistic_pop - integrating by stepping through time
+- discrete_logistic_pop - integrating by stepping through time
 
--   dexppop - the derivative (would need to be integrated to get populations over time), no carrying. capacity
+- dexppop - the derivative (would need to be integrated to get populations over time), no carrying. capacity
 
 ## Solving using numeric integration {.scrollable}
 
@@ -392,9 +392,9 @@ There are different types of *solvers*, some work better than others depending o
 
 Implement the differential equation as a function that
 
--   returns the derivative (as a list)
+- returns the derivative (as a list)
 
--   inputs time, the variable(s) and a parameter list
+- inputs time, the variable(s) and a parameter list
 
 (it needs time even though you don’t use it)
 
@@ -410,10 +410,10 @@ R has a solver called *ODE* for solving ordinary differential equations from pac
 
 ## *ODE* requires {.scrollable}
 
--   initial conditions
--   values of independent where we want values of dependent variable (e.g times where we want population)
--   the derivative as a function
--   a list that contains all parameter values (or if you have only one parameter then you can use a single value)
+- initial conditions
+- values of independent where we want values of dependent variable (e.g times where we want population)
+- the derivative as a function
+- a list that contains all parameter values (or if you have only one parameter then you can use a single value)
 
 ## ODE example {.scrollable}
 
@@ -455,9 +455,9 @@ ggplot(as.data.frame(Ptime), aes(year, P)) +
 
 ## Comparing approaches {.scrollable .nostretch}
 
--   analytical
--   numerical integration by hand
--   using an ODE solver to do the numerical integration
+- analytical
+- numerical integration by hand
+- using an ODE solver to do the numerical integration
 
 ```{r, all, echo=TRUE }
 # create a dataframe to store results with time as first column
@@ -483,8 +483,8 @@ p
 
 ```
 
--   try running them for longer time periods to see what happens
--   change the value of r, P0 - see how it effects the results
+- try running them for longer time periods to see what happens
+- change the value of r, P0 - see how it effects the results
 
 ## Add carrying capacity
 

@@ -118,13 +118,6 @@ Add streamflow units to the y-axis label. The full version of this analysis come
 
 The spread you just saw comes from uncertainty in a handful of parameters
 
-- **Quiz:** which *kinds* of parameters do you think cause most of the spread in summer low flow? In winter peak flow? Why might the answer differ?
-- Write it down. You already have the tools to test this kind of prediction (summary metrics + Sobol). We will come back to this ensemble next class, when we evaluate and calibrate models.
-
-::: notes
-If you have the parameter values behind the msage runs, this slide could name the actual parameters that were varied. The same ensemble could then be used later for a sensitivity analysis on real RHESSys output (sample-based methods like sensitivity::pcc() or srrc() work with random samples; Sobol needs its own sampling design).
-:::
-
 ## RHESSys in practice: your papers {.scrollable}
 
 [Burke et al., 2021](../papers/Frontiers_Burke_Fueltreatments.pdf) and [Graup et al., 2022](../papers/JGR%20Biogeosciences%20-%202022%20-%20Graup%20-%20Subsurface%20Lateral%20Flows%20Buffer%20Riparian%20Water%20Stress%20Against%20Snow%20Drought%20%281%29.pdf)
@@ -137,7 +130,7 @@ Find someone who focused on the *other* paper (10 min), and compare:
 
 Then as a class: what is one question you still have about either paper?
 
-**Finalize** your write-up and update it on Canvas
+**Quiz -** our write-up and update it on Canvas
 
 ::: notes
 About 20 minutes: 10 in pairs, 10 as a class. Students were given these papers at the end of Lecture 14 (Feb 18) and uploaded a draft before class. If the split between papers is uneven, use groups of 3-4 with at least one person per paper.
